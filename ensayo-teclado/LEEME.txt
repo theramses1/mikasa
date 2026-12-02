@@ -1,0 +1,93 @@
+﻿ENSAYO DE TECLADO
+=================
+
+Programa para ensayar y aprenderte canciones en el teclado: el video de
+YouTube a un lado, la letra con acordes al otro, y los dos van juntos.
+
+
+COMO ABRIRLO
+------------
+1. Descomprime la carpeta "ensayo-teclado" donde quieras (por ejemplo en
+   Documentos). No lo abras desde dentro del .zip.
+2. Haz doble clic en  "Iniciar Ensayo.bat".
+3. Se abre una ventanita negra y tu navegador con el programa.
+   Deja la ventanita abierta (puedes minimizarla). Para salir, cierrala.
+
+   * La primera vez Windows puede mostrar "Windows protegio su PC":
+     haz clic en "Mas informacion" y luego en "Ejecutar de todas formas".
+   * Tip: clic derecho en "Iniciar Ensayo.bat" > Enviar a > Escritorio
+     (crear acceso directo) para tenerlo a la mano.
+   * Necesitas internet para los videos de YouTube.
+
+
+COMO ESCRIBIR TU SETLIST
+------------------------
+Todo el setlist va en un solo texto. Cada cancion empieza con #:
+
+    # Nombre de la cancion
+    https://www.youtube.com/watch?v=xxxxxxxxxxx
+    Tono: G
+    BPM: 90
+
+    [Verso]
+    [G]Los acordes van entre [D]corchetes
+    [Em]antes de la silaba [C]donde cambian
+
+    [Coro]
+    Am           F
+    O tambien puedes poner los acordes
+    C              G
+    en la linea de arriba de la letra
+
+    # Siguiente cancion
+    ...
+
+- Las lineas que empiezan con // son notas tuyas y no se muestran.
+- Acepta acordes en ingles (C D E...) y en espanol (Do Re Mi...).
+- Puedes copiar y pegar letras con acordes de paginas de internet.
+
+
+USARLO PARA ENSAYAR
+-------------------
+- "Abrir todas" abre una pestana por cancion (arriba en el programa).
+  "Abrir en pestanas del navegador" abre cada cancion en su propia
+  pestana de Chrome/Edge (si se bloquean, permite las ventanas emergentes).
+- Haz clic en cualquier linea de la letra: el video salta a esa parte.
+- Botones -5 / -10 y "Linea anterior": regresan video y letra juntos.
+- "Repetir > Linea actual" (tecla R) repite esa parte en bucle hasta que
+  te salga. Tambien puedes marcar A y B para repetir una seccion.
+- Velocidad 50% / 75% para practicar despacio.
+- Tono + / - transporta los acordes.
+
+
+SINCRONIZAR LA LETRA (una sola vez por cancion)
+-----------------------------------------------
+1. Abre la cancion y pulsa "Sincronizar letra".
+2. Reproduce el video y presiona ENTER justo cuando empieza cada linea
+   marcada en rojo. Retroceso = deshacer.
+3. Listo: los tiempos quedan guardados en tu setlist como [1:23.4]
+   y la letra avanza sola, resaltando la linea que suena.
+
+Sin sincronizar tambien funciona, pero la letra avanza de forma aproximada.
+
+
+ATAJOS DE TECLADO
+-----------------
+  Espacio ......... reproducir / pausa
+  Flechas < > ..... atras / adelante 5 segundos
+  Flechas arriba/abajo (o RePag/AvPag) ... linea anterior / siguiente
+                    (sirve con un pedal pasa-paginas USB)
+  R ............... repetir linea actual      Esc ... quitar repeticion
+  [ ] ............. mas lento / mas rapido
+  + - ............. subir / bajar tono
+  C ............... mostrar / ocultar acordes
+  V ............... ocultar / mostrar video
+  N / P ........... cancion siguiente / anterior
+  ? ............... ayuda
+
+
+TUS DATOS
+---------
+Todo se guarda solo, en tu navegador. Usa "Guardar .txt" para hacer una
+copia de seguridad o pasar tu setlist a otra computadora, y "Abrir .txt"
+para cargarlo.

@@ -84,3 +84,13 @@ configurado) y JDK 17.
 | Icono del pack    | PNG 96×96, ≤ 50 KB               |
 | Stickers por pack | entre 3 y 30                     |
 | Emojis            | hasta 3 por sticker (opcional)   |
+
+---
+
+# Ensayo de Teclado (Windows)
+
+En la carpeta [`ensayo-teclado/`](ensayo-teclado/) hay un programa para ensayar
+canciones en el teclado: video de YouTube a un lado, letra con acordes al otro,
+sincronizados (regresar el video regresa la letra), setlist completo en un solo
+texto y una pestaña por canción. Doble clic en `Iniciar Ensayo.bat`; las
+instrucciones completas están en [`ensayo-teclado/LEEME.txt`](ensayo-teclado/LEEME.txt).
