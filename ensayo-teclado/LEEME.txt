@@ -7,6 +7,8 @@ YouTube a un lado, la letra con acordes al otro, y los dos van juntos.
 
 COMO ABRIRLO
 ------------
+(Si tenias abierta una version anterior, cierra su ventana negra antes.)
+
 1. Descomprime la carpeta "ensayo-teclado" donde quieras (por ejemplo en
    Documentos). No lo abras desde dentro del .zip.
 2. Haz doble clic en  "Iniciar Ensayo.bat".
@@ -32,9 +34,11 @@ BUSCAR CANCIONES AUTOMATICAMENTE  (lo mas facil)
      - el video en YouTube (elige una version con la misma duracion
        que el disco, para que la letra coincida),
      - la letra ya sincronizada (lrclib.net),
-     - los acordes (Cifra Club). Si la pagina usa capo de guitarra,
-       los convierte a los acordes reales para teclado.
-   Cada cancion se abre en su propia pestana.
+     - los acordes (Ultimate Guitar, o LaCuerda si no los encuentra).
+       Si la pagina usa capo de guitarra, los convierte a los acordes
+       reales para teclado.
+   Busca todas las canciones al mismo tiempo: una lista de 30 canciones
+   tarda unos segundos. Cada cancion se abre en su propia pestana.
 4. Si una cancion quedo sin acordes, abrela y pulsa "Agregar acordes":
    busca los acordes en internet, copia la letra con acordes, pegala
    y el programa la acomoda con los tiempos automaticamente.

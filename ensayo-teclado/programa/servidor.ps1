@@ -1,52 +1,88 @@
-# Ensayo de Teclado - servidor local
+# Ensayo de Teclado - servidor local (version 2)
 # Sirve la carpeta "programa" en http://localhost:8765/ y abre el navegador.
-# (YouTube no reproduce videos dentro de archivos abiertos con doble clic,
-#  por eso el programa necesita este pequeno servidor local.)
+# Tambien descarga, en paralelo, las paginas que el programa necesita para
+# buscar canciones (YouTube, lrclib.net, Ultimate Guitar, LaCuerda).
 
 $ErrorActionPreference = 'Stop'
-try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
-# Sitios que el programa puede consultar para buscar canciones
-$allowedHosts = @('www.youtube.com', 'youtube.com', 'lrclib.net', 'www.cifraclub.com', 'cifraclub.com')
-$browserUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
-
-function Get-Remote([string]$target) {
-    $u = $null
-    if (-not [Uri]::TryCreate($target, [UriKind]::Absolute, [ref]$u)) { return @(400, 'url invalida') }
-    if ($u.Scheme -ne 'https' -or -not ($allowedHosts -contains $u.Host.ToLower())) { return @(403, 'sitio no permitido') }
-    $wr = [Net.HttpWebRequest]::Create($u)
-    $wr.UserAgent = $browserUA
-    $wr.Accept = 'text/html,application/json;q=0.9,*/*;q=0.8'
-    $wr.Headers.Add('Accept-Language', 'es-419,es;q=0.9,en;q=0.8')
-    $wr.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
-    $wr.Timeout = 20000
-    $wr.ReadWriteTimeout = 20000
-    $resp = $null
-    try {
-        $resp = $wr.GetResponse()
-    } catch {
-        $ex = $_.Exception
-        while ($ex -ne $null -and -not ($ex -is [Net.WebException])) { $ex = $ex.InnerException }
-        if ($ex -ne $null -and $ex.Response -ne $null) { $resp = $ex.Response } else { return @(502, 'sin conexion') }
-    }
-    try {
-        $code = [int]$resp.StatusCode
-        $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
-        $text = $sr.ReadToEnd()
-        $sr.Close()
-    } finally { $resp.Close() }
-    return @($code, $text)
-}
 $Host.UI.RawUI.WindowTitle = 'Ensayo de Teclado'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $port = 8765
 $url  = "http://localhost:$port/"
+$version = 'ensayo-2'
+
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+[Net.ServicePointManager]::DefaultConnectionLimit = 64
+Add-Type -AssemblyName System.Net.Http
+Add-Type -AssemblyName System.Web.Extensions
+
+$allowedHosts = @(
+    'www.youtube.com', 'lrclib.net',
+    'www.ultimate-guitar.com', 'tabs.ultimate-guitar.com',
+    'acordes.lacuerda.net', 'www.cifraclub.com'
+)
+
+$handler = New-Object System.Net.Http.HttpClientHandler
+$handler.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
+$handler.UseCookies = $false
+$http = New-Object System.Net.Http.HttpClient($handler)
+$http.Timeout = [TimeSpan]::FromSeconds(25)
+[void]$http.DefaultRequestHeaders.TryAddWithoutValidation('User-Agent', 'EnsayoTeclado/2.0')
+[void]$http.DefaultRequestHeaders.TryAddWithoutValidation('Accept-Language', 'es-419,es;q=0.9,en;q=0.8')
+
+$json = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+$json.MaxJsonLength = [int]::MaxValue
+
+# Descarga varias direcciones al mismo tiempo y devuelve @{status; text} por cada una
+function Get-Many($urls) {
+    $tasks = @()
+    foreach ($t in $urls) {
+        $u = $null
+        $ok = [Uri]::TryCreate([string]$t, [UriKind]::Absolute, [ref]$u)
+        if ($ok -and $u.Scheme -eq 'https' -and ($allowedHosts -contains $u.Host.ToLower())) {
+            $tasks += , $http.GetAsync($u)
+        } else {
+            $tasks += , $null
+        }
+    }
+    $real = @($tasks | Where-Object { $_ -ne $null })
+    if ($real.Count -gt 0) {
+        try { [void][Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]$real, 30000) } catch { }
+    }
+    $results = @()
+    foreach ($task in $tasks) {
+        $code = 403; $text = ''
+        if ($task -ne $null) {
+            if ($task.Status -eq [Threading.Tasks.TaskStatus]::RanToCompletion) {
+                $resp = $task.Result
+                $code = [int]$resp.StatusCode
+                try {
+                    $bytes = $resp.Content.ReadAsByteArrayAsync().Result
+                    $text = [Text.Encoding]::UTF8.GetString($bytes)
+                } catch { $code = 502 }
+                $resp.Dispose()
+            } else {
+                $code = 502
+            }
+        }
+        $results += , @{ status = $code; text = $text }
+    }
+    return , $results
+}
 
 function Open-App { Start-Process $url }
 
 # Si ya esta abierto, solo abre otra ventana del navegador.
 try {
     $r = Invoke-WebRequest -Uri ($url + 'ping') -UseBasicParsing -TimeoutSec 2
-    if ($r.Content -eq 'ensayo') { Open-App; exit }
+    if ($r.Content -eq $version) { Open-App; exit }
+    if ($r.Content -like 'ensayo*') {
+        Write-Host ''
+        Write-Host '  Hay una version anterior de Ensayo abierta.' -ForegroundColor Yellow
+        Write-Host '  Cierra la otra ventana negra de "Ensayo de Teclado" y vuelve a abrir el programa.'
+        Write-Host ''
+        Read-Host '  Presiona Enter para salir'
+        exit
+    }
 } catch { }
 
 $listener = New-Object System.Net.HttpListener
@@ -91,13 +127,21 @@ while ($listener.IsListening) {
         $res.Headers.Add('Cache-Control', 'no-cache')
         $path = [Uri]::UnescapeDataString($req.Url.AbsolutePath)
         if ($path -eq '/ping') {
-            $bytes = [Text.Encoding]::UTF8.GetBytes('ensayo')
+            $bytes = [Text.Encoding]::UTF8.GetBytes($version)
             $res.ContentType = 'text/plain'
+        } elseif ($path -eq '/api/multi' -and $req.HttpMethod -eq 'POST') {
+            $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
+            $body = $sr.ReadToEnd(); $sr.Close()
+            $urls = @()
+            try { $urls = @($json.DeserializeObject($body)['urls']) } catch { }
+            $out = Get-Many $urls
+            $res.ContentType = 'application/json; charset=utf-8'
+            $bytes = [Text.Encoding]::UTF8.GetBytes($json.Serialize($out))
         } elseif ($path -eq '/api/get') {
-            try { $out = Get-Remote $req.QueryString['url'] } catch { $out = @(502, "$_") }
-            $res.StatusCode = [int]$out[0]
+            $one = (Get-Many @($req.QueryString['url']))[0]
+            $res.StatusCode = [int]$one.status
             $res.ContentType = 'text/plain; charset=utf-8'
-            $bytes = [Text.Encoding]::UTF8.GetBytes([string]$out[1])
+            $bytes = [Text.Encoding]::UTF8.GetBytes([string]$one.text)
         } else {
             if ($path -eq '/' -or $path -eq '') { $path = '/index.html' }
             $full = [IO.Path]::GetFullPath((Join-Path $root ($path.TrimStart('/').Replace('/', '\'))))

@@ -401,7 +401,7 @@ Letra con acordes</pre>
     <p>Pulsa <b>⏺ Sincronizar letra</b>, reproduce el video y presiona <kbd>Enter</kbd> en el momento en que empieza cada línea marcada en rojo. Si te equivocas, <kbd>Retroceso</kbd> deshace la última marca, o haz clic en una línea para volver a marcar desde ahí. Solo hay que hacerlo una vez por canción: los tiempos quedan escritos en el setlist.</p>
     <p>Si una canción no tiene tiempos, la letra avanza de forma aproximada según la duración del video.</p>
     <h3>Buscar canciones automáticamente</h3>
-    <p>Pulsa <b>🔎 Buscar canciones</b> y pega tu lista (una canción por línea, “Canción: Artista” en cualquier orden). El programa busca el video en YouTube, la letra ya sincronizada (lrclib.net) y los acordes (Cifra Club), y abre cada canción en su pestaña. Si una canción queda sin acordes, ábrela y pulsa <b>Agregar acordes</b>: copia la letra con acordes de cualquier página, pégala, y el programa la acomoda con los tiempos solo. Si la letra va adelantada o atrasada respecto al video, usa <b>Ajustar letra</b> (teclas <kbd>,</kbd> y <kbd>.</kbd>).</p>
+    <p>Pulsa <b>🔎 Buscar canciones</b> y pega tu lista (una canción por línea, “Canción: Artista” en cualquier orden). El programa busca el video en YouTube, la letra ya sincronizada (lrclib.net) y los acordes (Ultimate Guitar o LaCuerda), y abre cada canción en su pestaña. Si una canción queda sin acordes, ábrela y pulsa <b>Agregar acordes</b>: copia la letra con acordes de cualquier página, pégala, y el programa la acomoda con los tiempos solo. Si la letra va adelantada o atrasada respecto al video, usa <b>Ajustar letra</b> (teclas <kbd>,</kbd> y <kbd>.</kbd>).</p>
     <h3>Pestañas</h3>
     <p><b>Abrir todas</b> crea una pestaña por canción dentro del programa (arriba). <b>Abrir en pestañas del navegador</b> abre cada canción en su propia pestaña de Chrome/Edge; si el navegador las bloquea, permite las “ventanas emergentes” para este sitio con el icono de la barra de direcciones y vuelve a intentarlo.</p>
     <p>Todo se guarda automáticamente en este navegador. Usa <b>Guardar .txt</b> para tener una copia de seguridad o pasar tu setlist a otra computadora.</p>
@@ -412,7 +412,7 @@ Letra con acordes</pre>
   <div class="dlg-head"><h2>🔎 Buscar canciones automáticamente</h2><button class="ghost" data-act="searchClose" title="Cerrar (la búsqueda sigue en segundo plano)">✕</button></div>
   <div class="dlg-body">
     <div id="searchForm">
-      <p class="muted">Pega tu lista, una canción por línea, con el nombre y el artista (en cualquier orden). El programa busca el <b>video de YouTube</b>, la <b>letra sincronizada</b> y los <b>acordes</b>, y abre cada canción en su pestaña.</p>
+      <p class="muted">Pega tu lista, una canción por línea, con el nombre y el artista (en cualquier orden). El programa busca el <b>video de YouTube</b>, la <b>letra sincronizada</b> y los <b>acordes</b> (Ultimate Guitar / LaCuerda), y abre cada canción en su pestaña.</p>
       <textarea id="searchInput" spellcheck="false" placeholder="Seven Nation Army: The White Stripes
 Zombie: The Cranberries
 3. De música ligera: Soda Stereo
@@ -442,7 +442,7 @@ Creedence: Have You Ever Seen the Rain
   <div class="dlg-head"><h2>🎹 Agregar acordes</h2><button class="ghost" data-act="pasteClose">✕</button></div>
   <div class="dlg-body">
     <p class="muted">1. Busca los acordes: <span class="links" id="pasteLinks"></span><br>
-    2. Copia la letra con acordes de la página (o el enlace de Cifra Club) y pégala aquí. El programa la acomoda con los tiempos del video automáticamente.</p>
+    2. Copia la letra con acordes de la página (o pega el enlace de Ultimate Guitar o LaCuerda) y pégala aquí. El programa la acomoda con los tiempos del video automáticamente.</p>
     <textarea id="pasteInput" spellcheck="false" placeholder="Em              C
 Another head hangs lowly
 G               D
@@ -1351,15 +1351,33 @@ function importText(txt) {
 
 /* =========================================================
    Búsqueda automática: video (YouTube), letra sincronizada (lrclib.net)
-   y acordes (Cifra Club). Las peticiones pasan por el servidor local.
+   y acordes (Ultimate Guitar / LaCuerda). El servidor local descarga
+   muchas páginas a la vez (en paralelo) para que sea rápido.
    ========================================================= */
 const API_OK = location.protocol.startsWith('http');
-async function apiGet(url) {
+async function apiMulti(urls) {
+  if (!urls.length) return [];
   try {
-    const r = await fetch('/api/get?url=' + encodeURIComponent(url));
-    return { ok: r.ok, status: r.status, text: await r.text() };
-  } catch (e) { return { ok: false, status: 0, text: '' }; }
+    const r = await fetch('/api/multi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ urls }) });
+    if (!r.ok) throw new Error('multi ' + r.status);
+    const out = await r.json();
+    return out.map((x) => ({ ok: x.status >= 200 && x.status < 300, status: x.status, text: x.text || '' }));
+  } catch (e) {
+    // servidor de la versión anterior: una por una
+    const out = [];
+    for (const u of urls) {
+      try { const r = await fetch('/api/get?url=' + encodeURIComponent(u)); out.push({ ok: r.ok, status: r.status, text: await r.text() }); }
+      catch (err) { out.push({ ok: false, status: 0, text: '' }); }
+    }
+    return out;
+  }
 }
+async function fetchMany(urls, chunk = 24) {
+  const out = [];
+  for (let i = 0; i < urls.length; i += chunk) out.push(...await apiMulti(urls.slice(i, i + chunk)));
+  return out;
+}
+async function apiGet(url) { return (await apiMulti([url]))[0]; }
 function norm(s) {
   return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/&/g, ' y ').replace(/['’`´]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
@@ -1376,6 +1394,10 @@ function dice(a, b) {
 function sim(a, b) {
   const na = norm(a), nb = norm(b); if (!na || !nb) return 0;
   let s = dice(na, nb);
+  // siglas: "RHCP" = "Red Hot Chili Peppers", "CCR" = "Creedence Clearwater Revival"
+  const ini = (x) => x.split(' ').map((w) => w[0]).join('');
+  const sa = na.replace(/ /g, ''), sb = nb.replace(/ /g, '');
+  if ((sa.length >= 2 && sa.length <= 6 && sa === ini(nb)) || (sb.length >= 2 && sb.length <= 6 && sb === ini(na))) s = Math.max(s, 0.9);
   if ((' ' + nb + ' ').includes(' ' + na + ' ') || (' ' + na + ' ').includes(' ' + nb + ' ')) s = Math.max(s, 0.85);
   return s;
 }
@@ -1403,84 +1425,6 @@ function parseLRC(txt) {
 }
 function safeLine(l) { return l.replace(/^(\s*)#/, '$1＃').replace(/^(\s*)\/\//, '$1/ /'); }
 
-/* ---- letra (lrclib) ---- */
-const LRC_BAD = /\b(cover|live|en vivo|remix|karaoke|acoustic|ac[uú]stic[oa]|instrumental|slowed|sped up|8d|demo|tribute|tributo|reverb)\b/i;
-async function findLyrics(req) {
-  const qs = [req.a + ' ' + req.b];
-  if (req.b) qs.push(req.a);
-  for (const q of qs) {
-    const r = await apiGet('https://lrclib.net/api/search?q=' + encodeURIComponent(q.trim()));
-    if (!r.ok) continue;
-    let list; try { list = JSON.parse(r.text); } catch (e) { continue; }
-    if (!Array.isArray(list) || !list.length) continue;
-    const scored = list.map((x) => {
-      const t = x.trackName || '', ar = x.artistName || '';
-      let o1, o2 = -1;
-      if (req.b) { o1 = sim(t, req.a) + sim(ar, req.b); o2 = sim(t, req.b) + sim(ar, req.a); }
-      else o1 = 2 * Math.max(sim(t + ' ' + ar, req.a), sim(ar + ' ' + t, req.a));
-      let s = Math.max(o1, o2);
-      if (x.syncedLyrics) s += 0.45;
-      if (x.instrumental || !(x.plainLyrics || x.syncedLyrics)) s -= 3;
-      if (LRC_BAD.test(t)) s -= 0.8;
-      if (/ - /.test(t)) s -= 0.25;
-      return { x, s, swapped: o2 > o1 };
-    }).sort((p, q) => q.s - p.s);
-    const best = scored[0];
-    if (best.s < 1.15) continue;
-    // duración: mediana de los mejores resultados (más fiable que uno solo)
-    const durs = scored.filter((p) => p.s >= best.s - 0.5 && p.x.duration).slice(0, 7).map((p) => p.x.duration).sort((a, b) => a - b);
-    const duration = durs.length ? durs[Math.floor(durs.length / 2)] : best.x.duration;
-    // de los resultados con la duración típica, preferir el sincronizado con mejor puntaje
-    const pick = scored.find((p) => p.s >= best.s - 0.5 && p.x.syncedLyrics && Math.abs((p.x.duration || 0) - duration) <= 4) || best;
-    return {
-      swapped: best.swapped, duration,
-      artistName: pick.x.artistName, trackName: pick.x.trackName,
-      synced: parseLRC(pick.x.syncedLyrics), plain: pick.x.plainLyrics || ''
-    };
-  }
-  return null;
-}
-
-/* ---- video (YouTube) ---- */
-function parseLen(s) { if (!s) return 0; return s.split(':').reduce((a, v) => a * 60 + (+v || 0), 0); }
-async function findVideos(title, artist, duration) {
-  const q = (artist + ' ' + title).trim();
-  const r = await apiGet('https://www.youtube.com/results?hl=es-419&search_query=' + encodeURIComponent(q));
-  if (!r.ok) return [];
-  const m = r.text.match(/ytInitialData\s*=\s*(\{[\s\S]+?\});\s*<\/script>/);
-  if (!m) return [];
-  let data; try { data = JSON.parse(m[1]); } catch (e) { return []; }
-  const vids = [];
-  (function walk(o) {
-    if (!o || typeof o !== 'object') return;
-    if (o.videoRenderer && o.videoRenderer.videoId) {
-      const v = o.videoRenderer;
-      vids.push({
-        id: v.videoId,
-        title: (v.title && v.title.runs && v.title.runs.map((x) => x.text).join('')) || '',
-        len: parseLen(v.lengthText && v.lengthText.simpleText),
-        owner: (v.ownerText && v.ownerText.runs && v.ownerText.runs[0].text) || ''
-      });
-    }
-    for (const k in o) walk(o[k]);
-  })(data);
-  const T = norm(title);
-  vids.forEach((v, k) => {
-    const t = v.title.toLowerCase(), ow = v.owner.toLowerCase();
-    let s = -k * 0.15;
-    if (duration && v.len) { const d = Math.abs(v.len - duration); s += d <= 2 ? 3 : d <= 5 ? 1.5 : d <= 15 ? 0 : -1; }
-    if (!norm(v.title).includes(T) && sim(v.title, title) < 0.45) s -= 2.5;
-    if (/\baudio\b/.test(t)) s += 1.2;
-    if (/\b(lyrics?|letra)\b/.test(t)) s += 0.8;
-    if (/ - (topic|tema)$/.test(ow)) s += 1.5;
-    if (/\b(live|en vivo|ao vivo|cover|karaoke|tutorial|piano|guitar|guitarra|lesson|clase|reaction|reacci[oó]n|remix|instrumental|8d|slowed|sped|bass|drum|bater[ií]a)\b/.test(t)) s -= 3;
-    if (!v.len || v.len > 900) s -= 5;
-    v.s = s;
-  });
-  return vids.sort((a, b) => b.s - a.s).slice(0, 6);
-}
-
-/* ---- acordes (Cifra Club) ---- */
 function labelChords(l) { // "[Intro] C G Am" o "Intro: C G Am"  ->  { prefix, rest }
   const m = l.match(/^(\s*\[[^\]]+\]\s*:?\s*|\s*[A-Za-zÁÉÍÓÚáéíóúñÑ][\wÁÉÍÓÚáéíóúñÑ .-]{0,24}:\s*)(.+)$/);
   return m && isChordLine(m[2]) && !CHORD_RE.test(m[1].replace(/[\[\]:\s]/g, '')) ? { prefix: m[1], rest: m[2] } : null;
@@ -1522,39 +1466,155 @@ function cleanSheet(txt) {
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
-async function findChords(cands) {
-  const tried = new Set();
-  for (const c of cands) {
-    const a = slug(c.artist), t = slug(c.title);
-    if (!a || !t) continue;
-    const url = `https://www.cifraclub.com/${a}/${t}/`;
-    if (tried.has(url)) continue; tried.add(url);
-    const r = await apiGet(url);
-    if (!r.ok || !/<pre/i.test(r.text)) continue;
-    const res = parseChordPage(r.text);
-    if (res) { res.url = url; return res; }
-  }
-  return null;
+/* ---- letra (lrclib) ---- */
+const LRC_BAD = /\b(cover|live|en vivo|remix|karaoke|acoustic|ac[uú]stic[oa]|instrumental|slowed|sped up|8d|demo|tribute|tributo|reverb)\b/i;
+const lrcUrl = (q) => 'https://lrclib.net/api/search?q=' + encodeURIComponent(q.trim());
+function pickLyrics(req, text) {
+  let list; try { list = JSON.parse(text); } catch (e) { return null; }
+  if (!Array.isArray(list) || !list.length) return null;
+  const scored = list.map((x) => {
+    const t = x.trackName || '', ar = x.artistName || '';
+    let o1, o2 = -1;
+    if (req.b) { o1 = sim(t, req.a) + sim(ar, req.b); o2 = sim(t, req.b) + sim(ar, req.a); }
+    else o1 = 2 * Math.max(sim(t + ' ' + ar, req.a), sim(ar + ' ' + t, req.a));
+    let s = Math.max(o1, o2);
+    if (x.syncedLyrics) s += 0.45;
+    if (x.instrumental || !(x.plainLyrics || x.syncedLyrics)) s -= 3;
+    if (LRC_BAD.test(t)) s -= 0.8;
+    if (/ - /.test(t)) s -= 0.25;
+    return { x, s, swapped: o2 > o1 };
+  }).sort((p, q) => q.s - p.s);
+  const best = scored[0];
+  if (best.s < 1.15) return null;
+  const durs = scored.filter((p) => p.s >= best.s - 0.5 && p.x.duration).slice(0, 7).map((p) => p.x.duration).sort((a, b) => a - b);
+  const duration = durs.length ? durs[Math.floor(durs.length / 2)] : best.x.duration;
+  const pick = scored.find((p) => p.s >= best.s - 0.5 && p.x.syncedLyrics && Math.abs((p.x.duration || 0) - duration) <= 4) || best;
+  return {
+    swapped: best.swapped, duration,
+    artistName: pick.x.artistName, trackName: pick.x.trackName,
+    synced: parseLRC(pick.x.syncedLyrics), plain: pick.x.plainLyrics || ''
+  };
 }
-function parseChordPage(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const pres = [...doc.querySelectorAll('pre')];
-  if (!pres.length) return null;
-  const pre = pres.sort((a, b) => b.textContent.length - a.textContent.length)[0];
-  pre.querySelectorAll('.tablatura, [class*="tablatura"], .tab').forEach((e) => e.remove());
-  let text = pre.textContent;
-  if (!pre.querySelector('b') && !text.split('\n').some((l) => isChordLine(l))) return null;
-  let key = '';
-  const tom = doc.querySelector('#cifra_tom a, #cifra_tom');
-  if (tom) { const m = tom.textContent.replace(/^\s*tom:?\s*/i, '').trim().match(/^\S+/); if (m && CHORD_RE.test(m[0])) key = m[0]; }
-  let capo = 0;
-  const capoEl = doc.querySelector('#cifra_capo');
-  const capoTxt = capoEl ? capoEl.textContent : ((html.match(/capotraste[^<]{0,40}/i) || [''])[0]);
-  const cm = capoTxt.match(/(\d+)/); if (cm) capo = clamp(+cm[1], 0, 11);
-  if (capo) { text = transposeSheet(text, capo); if (key) key = transposeChord(key, capo, false); } // tonos reales para teclado
+
+/* ---- video (YouTube) ---- */
+function parseLen(s) { if (!s || !/^\d+(:\d+)+$/.test(s)) return 0; return s.split(':').reduce((a, v) => a * 60 + (+v || 0), 0); }
+const ytUrl = (q) => 'https://www.youtube.com/results?hl=es-419&search_query=' + encodeURIComponent(q.trim());
+function ytExtract(html) {
+  const vids = []; const seen = new Set();
+  const m = html.match(/ytInitialData"?\]?\s*=\s*(\{[\s\S]+?\});\s*(?:<\/script>|window\[|var )/);
+  let data = null; if (m) { try { data = JSON.parse(m[1]); } catch (e) { data = null; } }
+  const add = (v) => { if (v.id && !seen.has(v.id)) { seen.add(v.id); vids.push(v); } };
+  if (data) {
+    (function walk(o) {
+      if (!o || typeof o !== 'object') return;
+      if (o.videoRenderer && o.videoRenderer.videoId) {            // formato clásico
+        const v = o.videoRenderer;
+        add({
+          id: v.videoId,
+          title: (v.title && v.title.runs && v.title.runs.map((x) => x.text).join('')) || '',
+          len: parseLen(v.lengthText && v.lengthText.simpleText),
+          owner: (v.ownerText && v.ownerText.runs && v.ownerText.runs[0].text) || ''
+        });
+      } else if (o.lockupViewModel && o.lockupViewModel.contentId && /VIDEO/.test(o.lockupViewModel.contentType || '')) { // formato nuevo
+        const v = o.lockupViewModel;
+        const md = v.metadata && v.metadata.lockupMetadataViewModel;
+        let len = 0, owner = '';
+        (function badge(x) { if (!x || typeof x !== 'object' || len) return; if (x.thumbnailBadgeViewModel && parseLen(x.thumbnailBadgeViewModel.text)) { len = parseLen(x.thumbnailBadgeViewModel.text); return; } for (const k in x) badge(x[k]); })(v.contentImage);
+        try { owner = md.metadata.contentMetadataViewModel.metadataRows[0].metadataParts[0].text.content || ''; } catch (e) { }
+        add({ id: v.contentId, title: (md && md.title && md.title.content) || '', len, owner });
+      }
+      for (const k in o) walk(o[k]);
+    })(data);
+  }
+  if (!vids.length) { // último recurso: cualquier videoId en la página
+    const re = /"videoId":"([A-Za-z0-9_-]{11})"/g; let x;
+    while ((x = re.exec(html)) && vids.length < 8) add({ id: x[1], title: '', len: 0, owner: '' });
+  }
+  return vids;
+}
+function rankVideos(vids, title, duration) {
+  const T = norm(title);
+  vids.forEach((v, k) => {
+    const t = v.title.toLowerCase(), ow = v.owner.toLowerCase();
+    let s = -k * 0.15;
+    if (duration && v.len) { const d = Math.abs(v.len - duration); s += d <= 2 ? 3 : d <= 5 ? 1.5 : d <= 15 ? 0 : -1; }
+    if (v.title && !norm(v.title).includes(T) && sim(v.title, title) < 0.45) s -= 2.5;
+    if (/\baudio\b/.test(t)) s += 1.2;
+    if (/\b(lyrics?|letra)\b/.test(t)) s += 0.8;
+    if (/ - (topic|tema)$/.test(ow)) s += 1.5;
+    if (/\b(live|en vivo|ao vivo|cover|karaoke|tutorial|piano|guitar|guitarra|lesson|clase|reaction|reacci[oó]n|remix|instrumental|8d|slowed|sped|bass|drum|bater[ií]a)\b/.test(t)) s -= 3;
+    if (v.len > 900) s -= 5;
+    v.s = s;
+  });
+  return vids.slice().sort((a, b) => b.s - a.s).slice(0, 6);
+}
+
+/* ---- acordes: Ultimate Guitar ---- */
+const ugSearchUrl = (q) => 'https://www.ultimate-guitar.com/search.php?search_type=title&value=' + encodeURIComponent(q.trim());
+function ugStore(html) {
+  const m = html.match(/class="js-store"\s+data-content="([^"]+)"/);
+  if (!m) return null;
+  const ta = document.createElement('textarea'); ta.innerHTML = m[1];
+  try { return JSON.parse(ta.value); } catch (e) { return null; }
+}
+function pickUG(html, title, artists) {
+  const st = ugStore(html); if (!st) return null;
+  let res; try { res = st.store.page.data.results; } catch (e) { return null; }
+  if (!Array.isArray(res)) return null;
+  let best = null;
+  for (const r of res) {
+    if (r.type !== 'Chords' || !r.tab_url || !/tabs\.ultimate-guitar\.com\/tab\//.test(r.tab_url)) continue;
+    const st1 = sim(r.song_name, title);
+    const sa = Math.max(...artists.filter(Boolean).map((a) => sim(r.artist_name, a)), 0);
+    if (st1 < 0.6 || sa < 0.45) continue;
+    const s = st1 * 2 + sa * 1.5 + Math.log10((r.votes || 0) + 1) * 0.35 + (r.rating || 0) * 0.15;
+    if (!best || s > best.s) best = { s, url: r.tab_url };
+  }
+  return best && best.url;
+}
+function parseUGTab(html) {
+  const st = ugStore(html); if (!st) return null;
+  let pd; try { pd = st.store.page.data; } catch (e) { return null; }
+  const content = pd && pd.tab_view && pd.tab_view.wiki_tab && pd.tab_view.wiki_tab.content;
+  if (!content) return null;
+  let text = content.replace(/\r/g, '').replace(/\[\/?tab\]/g, '').replace(/\[ch\]([^\[]*?)\[\/ch\]/g, '$1');
+  // quitar los créditos/comentarios del principio (antes de la primera sección o línea de acordes)
+  const lines = text.split('\n');
+  const first = lines.findIndex((l) => /^\s*\[[^\]]+\]\s*$/.test(l) || isChordLine(l) || labelChords(l));
+  if (first > 0 && first < 15) text = lines.slice(first).join('\n');
+  let capo = 0; try { capo = clamp(parseInt(pd.tab_view.meta.capo, 10) || 0, 0, 11); } catch (e) { }
+  let key = ''; try { key = (pd.tab.tonality_name || '').trim(); } catch (e) { }
+  if (key && !CHORD_RE.test(key)) key = '';
+  if (capo) { text = transposeSheet(text, capo); if (key) key = transposeChord(key, capo, false); }
   return { text: cleanSheet(text), key, capo };
 }
 
+/* ---- acordes: LaCuerda (respaldo) ---- */
+function lcSlug(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/&/g, 'y').replace(/['’`´.,!¡¿?()]/g, '').replace(/[^a-z0-9ñ]+/g, '_').replace(/^_+|_+$/g, '');
+}
+const lcUrl = (artist, title) => `https://acordes.lacuerda.net/${lcSlug(artist)}/${lcSlug(title)}.shtml`;
+function parseChordPage(html) {
+  if (/class="js-store"/.test(html)) return parseUGTab(html);
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  let pre = doc.querySelector('#t_body pre');
+  if (!pre) {
+    const pres = [...doc.querySelectorAll('pre')].filter((p) => p.textContent.trim().length > 40);
+    if (!pres.length) return null;
+    pre = pres.sort((a, b) => b.textContent.length - a.textContent.length)[0];
+  }
+  pre.querySelectorAll('.tablatura, [class*="tablatura"]').forEach((e) => e.remove());
+  let text = pre.textContent;
+  if (!text.split('\n').some((l) => isChordLine(l))) return null;
+  let key = '', capo = 0;
+  const tom = doc.querySelector('#cifra_tom a, #cifra_tom');
+  if (tom) { const m = tom.textContent.replace(/^\s*tom:?\s*/i, '').trim().match(/^\S+/); if (m && CHORD_RE.test(m[0])) key = m[0]; }
+  const capoEl = doc.querySelector('#cifra_capo');
+  const cm = (capoEl ? capoEl.textContent : '').match(/(\d+)/); if (cm) capo = clamp(+cm[1], 0, 11);
+  if (capo) { text = transposeSheet(text, capo); if (key) key = transposeChord(key, capo, false); }
+  return { text: cleanSheet(text), key, capo };
+}
 /* ---- unir acordes + tiempos ---- */
 function isLyricish(l) {
   const tr = l.trim();
@@ -1592,36 +1652,30 @@ function lyricsBody(ly) {
   return ly.plain.split(/\r?\n/).map(safeLine).join('\n').trim();
 }
 
-/* ---- buscar una canción completa ---- */
-async function searchSong(req, onStep) {
-  const res = { title: req.b ? req.a : req.a, artist: req.b, video: null, alts: [], lyrics: null, chords: null, synced: false };
-  onStep('letra');
-  const ly = await findLyrics(req);
-  if (ly) { res.lyrics = ly; if (ly.swapped) { res.title = req.b; res.artist = req.a; } }
-  onStep('video');
-  let vids = await findVideos(res.title, res.artist, ly && ly.duration);
-  if (!vids.length) { await new Promise((r) => setTimeout(r, 1500)); vids = await findVideos(res.title + ' audio', res.artist, ly && ly.duration); }
-  if (vids.length) { res.video = vids[0].id; res.alts = vids.slice(1, 5).map((v) => v.id); }
-  onStep('acordes');
-  const cands = [];
-  if (ly && ly.artistName && !/ - /.test(ly.artistName)) cands.push({ artist: ly.artistName, title: res.title });
-  cands.push({ artist: res.artist, title: res.title });
-  if (ly && ly.trackName && !/ - |\(/.test(ly.trackName)) cands.push({ artist: (ly.artistName || res.artist), title: ly.trackName });
-  if (res.artist) res.chords = await findChords(cands);
-  // armar el texto de la canción
+/* ---- armar el texto de una canción ---- */
+function buildBlock(res) {
   const head = ['# ' + res.title + (res.artist ? ' - ' + res.artist : '')];
   if (res.video) head.push('https://www.youtube.com/watch?v=' + res.video);
   if (res.alts.length) head.push('// otros videos: ' + res.alts.join(' '));
   head.push(res.chords ? '// acordes: ' + res.chords.url : '// acordes: no encontrados (usa “Agregar acordes” en la canción)');
   if (res.chords && res.chords.key) head.push('Tono: ' + res.chords.key);
   let body = '';
-  const lrc = ly ? ly.synced : [];
+  const ly = res.lyrics, lrc = ly ? ly.synced : [];
   if (res.chords) { const m = mergeSheet(res.chords.text, lrc); body = m.text; res.synced = m.matched > 0; }
   else if (ly) { body = lyricsBody(ly); res.synced = ly.synced.length > 0; }
-  res.block = head.join('\n') + '\n\n' + body;
-  return res;
+  return head.join('\n') + '\n\n' + body;
 }
-
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function artistsOf(r) {
+  const a = [r.res.artist];
+  const la = r.res.lyrics && r.res.lyrics.artistName;
+  if (la && !/ - /.test(la) && norm(la) !== norm(r.res.artist)) a.push(la);
+  return a.filter(Boolean);
+}
+function setVideos(r, vids) {
+  const ranked = rankVideos(vids, r.res.title, r.res.lyrics && r.res.lyrics.duration);
+  if (ranked.length) { r.res.video = ranked[0].id; r.res.alts = ranked.slice(1, 5).map((v) => v.id); }
+}
 /* ---- interfaz de búsqueda ---- */
 const SR = { running: false, cancel: false, rows: [], done: 0, newTabs: [] };
 function openSearch() {
@@ -1635,51 +1689,103 @@ function renderSearchRows() {
     const icon = r.state === 'wait' ? '⏳' : r.state === 'busy' ? '🔎' : r.state === 'ok' ? '✅' : r.state === 'partial' ? '🟡' : '❌';
     const parts = [];
     if (r.state === 'busy') parts.push('buscando ' + (r.step || '') + '…');
-    if (r.res) {
+    if (r.res && r.state !== 'busy') {
       parts.push(r.res.video ? '▶ video' : '<span class="miss">sin video</span>');
       parts.push(r.res.chords ? '🎹 acordes' : '<span class="miss">sin acordes</span>');
-      parts.push(r.res.lyrics ? (r.res.synced ? '⏱ sincronizada' : '📝 letra') : '<span class="miss">sin letra</span>');
+      parts.push(r.res.lyrics ? (r.res.lyrics.synced.length ? '⏱ sincronizada' : '📝 letra') : '<span class="miss">sin letra</span>');
     }
     return `<li><span class="ic">${icon}</span><span class="nm">${esc(r.res ? r.res.title + (r.res.artist ? ' — ' + r.res.artist : '') : r.req.raw)}</span><span class="st">${parts.join(' · ')}</span></li>`;
   }).join('');
   const n = SR.rows.length;
-  $('#searchProgress').textContent = SR.running ? `Buscando ${Math.min(SR.done + 1, n)} de ${n}…` : (n ? `Listo: ${n} canciones` : '');
-  $('#searchBar').style.width = n ? (SR.done / n * 100) + '%' : '0';
+  $('#searchProgress').textContent = SR.running ? (SR.stage || 'Buscando…') : (n ? `Listo: ${n} canciones en ${SR.secs} s` : '');
+  const pct = SR.running ? ({ 'Buscando letras…': 15, 'Buscando videos y acordes…': 45, 'Descargando acordes…': 80 })[SR.stage] || 5 : 100;
+  $('#searchBar').style.width = n ? pct + '%' : '0';
   $('#searchStart').hidden = SR.running; $('#searchStop').hidden = !SR.running;
   $('#searchAfter').hidden = SR.running || !n;
   $('#searchForm').hidden = SR.running || n > 0;
   const chip = $('#searchChip');
-  chip.hidden = !SR.running; chip.textContent = `🔎 ${SR.done}/${n}`;
+  chip.hidden = !SR.running; chip.textContent = '🔎 buscando…';
 }
 async function startSearch() {
   const reqs = parseRequestList($('#searchInput').value);
   if (!reqs.length) { toast('Pega tu lista de canciones, una por línea (ej. “Zombie: The Cranberries”).'); return; }
   const replace = $('#searchReplace').checked || S.text.trim() === EXAMPLE.trim() || !S.text.trim();
   if (replace && S.text.trim() && S.text.trim() !== EXAMPLE.trim() && !confirm('¿Reemplazar tu setlist actual por estas canciones?\n(Tip: usa “Guardar .txt” antes si quieres conservarlo)')) return;
+  const t0 = performance.now();
   SR.running = true; SR.cancel = false; SR.done = 0; SR.newTabs = [];
-  SR.rows = reqs.map((req) => ({ req, state: 'wait' }));
-  renderSearchRows();
-  if (replace) { S.tabs = []; S.active = null; commitLines([]); renderTabs(); if (!$('#viewSetlist').hidden) showSetlist(); }
-  for (const row of SR.rows) {
-    if (SR.cancel) break;
-    row.state = 'busy'; renderSearchRows();
-    try {
-      row.res = await searchSong(row.req, (step) => { row.step = step; renderSearchRows(); });
-      row.state = row.res.video && row.res.chords && row.res.lyrics ? 'ok' : (row.res.video || row.res.lyrics ? 'partial' : 'fail');
-      const L = S.text.trim() ? S.lines.slice() : [];
-      if (L.length) L.push('');
-      L.push(...row.res.block.split('\n'));
-      commitLines(L);
-      const idx = S.songs.length - 1;
-      if (S.songs[idx]) { openTab(idx, false); SR.newTabs.push(idx); }
-      if (!$('#viewSetlist').hidden) { $('#setlistText').value = S.text; renderSongList(); }
-    } catch (e) { console.error(e); row.state = 'fail'; }
-    SR.done++; renderSearchRows();
+  SR.rows = reqs.map((req) => ({ req, state: 'busy', step: 'letra', res: { title: req.a, artist: req.b, video: null, alts: [], lyrics: null, chords: null, synced: false } }));
+  const rows = SR.rows;
+  const stage = (txt, step) => { SR.stage = txt; if (step) rows.forEach((r) => { r.step = step; }); renderSearchRows(); };
+
+  // 1) letras sincronizadas (todas a la vez)
+  stage('Buscando letras…', 'letra');
+  let rs = await fetchMany(rows.map((r) => lrcUrl(r.req.a + ' ' + r.req.b)));
+  rows.forEach((r, i) => { if (rs[i].ok) r.res.lyrics = pickLyrics(r.req, rs[i].text); });
+  let miss = rows.filter((r) => !r.res.lyrics && r.req.b);
+  if (miss.length) { rs = await fetchMany(miss.map((r) => lrcUrl(r.req.a))); miss.forEach((r, i) => { if (rs[i].ok) r.res.lyrics = pickLyrics(r.req, rs[i].text); }); }
+  rows.forEach((r) => { if (r.res.lyrics && r.res.lyrics.swapped) { r.res.title = r.req.b; r.res.artist = r.req.a; } });
+
+  // 2) videos + búsqueda de acordes (todo junto, en paralelo)
+  const ugPick = [];
+  if (!SR.cancel) {
+    stage('Buscando videos y acordes…', 'video y acordes');
+    const urls = [];
+    rows.forEach((r) => { urls.push(ytUrl(r.res.artist + ' ' + r.res.title)); urls.push(ugSearchUrl(r.res.title + ' ' + (artistsOf(r).slice(-1)[0] || ''))); });
+    rs = await fetchMany(urls);
+    rows.forEach((r, i) => {
+      if (rs[2 * i].ok) setVideos(r, ytExtract(rs[2 * i].text));
+      if (rs[2 * i + 1].ok) ugPick[i] = pickUG(rs[2 * i + 1].text, r.res.title, artistsOf(r));
+    });
+    // reintentos: YouTube a veces responde sin resultados
+    for (let round = 0; round < 3 && !SR.cancel; round++) {
+      miss = rows.filter((r) => !r.res.video);
+      if (!miss.length) break;
+      await sleep(600 + round * 600);
+      rs = await fetchMany(miss.map((r) => ytUrl(r.res.artist + ' ' + r.res.title + (round === 2 ? ' audio' : ''))));
+      miss.forEach((r, i) => { if (rs[i].ok) setVideos(r, ytExtract(rs[i].text)); });
+    }
+    const ugMiss = rows.map((r, i) => i).filter((i) => !ugPick[i]);
+    if (ugMiss.length && !SR.cancel) {
+      rs = await fetchMany(ugMiss.map((i) => ugSearchUrl(rows[i].res.title)));
+      ugMiss.forEach((i, k) => { if (rs[k].ok) ugPick[i] = pickUG(rs[k].text, rows[i].res.title, artistsOf(rows[i])); });
+    }
   }
-  SR.running = false; renderSearchRows();
-  const ok = SR.rows.filter((r) => r.state === 'ok').length;
-  toast(`Búsqueda terminada: ${SR.rows.length} canciones (${ok} completas) ✓`, 5000);
-  if (!S.active && SR.newTabs.length) { const tb = S.tabs.find((t) => t.i === SR.newTabs[0]); if (tb && !$('#searchDlg').open) activate_(tb); }
+
+  // 3) descargar las páginas de acordes (Ultimate Guitar; LaCuerda de respaldo)
+  if (!SR.cancel) {
+    stage('Descargando acordes…', 'acordes');
+    const tryJobs = async (jobs) => {
+      rs = await fetchMany(jobs.map((j) => j.url));
+      jobs.forEach((j, k) => {
+        if (j.r.res.chords || !rs[k].ok) return;
+        const c = parseChordPage(rs[k].text);
+        if (c && c.text && c.text.split('\n').some((l) => isChordLine(l))) { c.url = j.url; j.r.res.chords = c; }
+      });
+    };
+    const lcJobs = (list) => { const out = []; list.forEach((r) => artistsOf(r).forEach((a) => { const url = lcUrl(a, r.res.title); if (!out.some((o) => o.url === url)) out.push({ r, url }); })); return out; };
+    await tryJobs([...rows.map((r, i) => (ugPick[i] ? { r, url: ugPick[i] } : null)).filter(Boolean), ...lcJobs(rows.filter((r, i) => !ugPick[i]))]);
+    const left = rows.filter((r, i) => !r.res.chords && ugPick[i]);
+    if (left.length && !SR.cancel) await tryJobs(lcJobs(left));
+  }
+
+  // 4) escribir todo en el setlist y abrir una pestaña por canción
+  if (replace) { S.tabs = []; S.active = null; }
+  const L = replace || !S.text.trim() ? [] : S.lines.slice();
+  const before = replace ? 0 : S.songs.length;
+  for (const r of rows) {
+    if (L.length) L.push('');
+    L.push(...buildBlock(r.res).split('\n'));
+    r.state = r.res.video && r.res.chords && r.res.lyrics ? 'ok' : (r.res.video || r.res.lyrics ? 'partial' : 'fail');
+  }
+  commitLines(L);
+  for (let i = before; i < S.songs.length; i++) { openTab(i, false); SR.newTabs.push(i); }
+  renderTabs();
+  if (!$('#viewSetlist').hidden) showSetlist();
+  SR.done = rows.length; SR.running = false; SR.secs = ((performance.now() - t0) / 1000).toFixed(1);
+  renderSearchRows();
+  const ok = rows.filter((r) => r.state === 'ok').length;
+  toast(`Listo en ${SR.secs} s: ${rows.length} canciones (${ok} completas) ✓`, 5000);
+  if (!S.active && SR.newTabs.length && !$('#searchDlg').open) { const tb = S.tabs.find((t) => t.i === SR.newTabs[0]); if (tb) activate_(tb); }
 }
 function searchOpenFirst() {
   $('#searchDlg').close();
@@ -1709,7 +1815,7 @@ function openPasteChords() {
   $('#pasteLinks').innerHTML =
     `<a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google ↗</a>` +
     `<a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(s.title.replace(/ - /, ' '))}" target="_blank" rel="noopener">Ultimate Guitar ↗</a>` +
-    `<a href="https://www.google.com/search?q=${encodeURIComponent('cifraclub ' + s.title.replace(/ - /, ' '))}" target="_blank" rel="noopener">Cifra Club ↗</a>`;
+    `<a href="https://www.google.com/search?q=${encodeURIComponent('lacuerda ' + s.title.replace(/ - /, ' '))}" target="_blank" rel="noopener">LaCuerda ↗</a>`;
   $('#pasteDlg').showModal();
   setTimeout(() => $('#pasteInput').focus(), 50);
 }
@@ -1718,8 +1824,8 @@ async function applyPastedChords() {
   let txt = $('#pasteInput').value.trim();
   if (!txt) { toast('Pega primero los acordes con la letra.'); return; }
   let key = '';
-  if (/^https?:\/\/(www\.)?cifraclub\.com(\.br)?\/\S+$/i.test(txt) && API_OK) {
-    const r = await apiGet(txt.replace(/cifraclub\.com\.br/, 'cifraclub.com').replace(/^http:/, 'https:'));
+  if (/^https?:\/\/(tabs\.ultimate-guitar\.com|acordes\.lacuerda\.net|(www\.)?cifraclub\.com(\.br)?)\/\S+$/i.test(txt) && API_OK) {
+    const r = await apiGet(txt.replace(/cifraclub\.com\.br/, 'cifraclub.com').replace(/\/\/cifraclub/, '//www.cifraclub').replace(/^http:/, 'https:'));
     const res = r.ok ? parseChordPage(r.text) : null;
     if (!res) { toast('No se pudo leer esa página. Copia el texto de los acordes y pégalo aquí.', 6000); return; }
     txt = res.text; key = res.key;
