@@ -177,6 +177,29 @@ body.nochords .cw .ch{display:none}
 body.nochords .ln.k-chords{display:none}
 .lyrics .nolyrics{color:var(--muted);font-size:16px;padding:20px 0;max-width:520px}
 
+/* ---------- search ---------- */
+dialog.wide{width:min(760px,calc(100vw - 32px))}
+.muted{color:var(--muted);font-size:14px;margin:0 0 10px}
+.muted.small{font-size:12.5px;margin-top:12px}
+#searchInput,#pasteInput{width:100%;height:240px;resize:vertical;font:14px/1.55 Consolas,monospace;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre;overflow:auto}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0 0;color:var(--muted)}
+.search-top{display:flex;align-items:center;gap:12px;margin:10px 0 6px}
+.search-top:has(#searchProgress:empty){display:none}
+.progress{flex:1;height:6px;border-radius:6px;background:var(--panel-2);overflow:hidden}
+#searchBar{height:100%;width:0;background:var(--accent);transition:width .3s}
+#searchProgress{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.search-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto}
+.search-rows li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--panel-2);font-size:14px}
+.search-rows .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.search-rows .st{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.search-rows .miss{color:var(--warn)}
+.dlg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg-actions span{display:flex;gap:8px;flex-wrap:wrap}
+.links a{color:var(--accent);margin-right:12px}
+.chip-btn{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
+.chords-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 18px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:14px}
+.chords-banner span{flex:1}
+
 /* ---------- misc ---------- */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:min(560px,calc(100vw - 32px));font-size:14px}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -215,6 +238,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
   <nav class="tabs" id="tabs" aria-label="Canciones abiertas"></nav>
   <div class="top-actions">
+    <button class="chip-btn" id="searchChip" data-act="search" hidden></button>
+    <button class="primary" data-act="search" title="Pega una lista de canciones y el programa busca video, letra y acordes">🔎 Buscar canciones</button>
     <button class="ghost" data-act="help" title="Ayuda y atajos (?)">? Ayuda</button>
     <button class="ghost" data-act="theme" title="Cambiar tema claro / oscuro" id="btnTheme">◐ Tema</button>
   </div>
@@ -312,6 +337,10 @@ Letra con acordes</pre>
             <button id="btnRec" data-act="rec" title="Graba el momento en que empieza cada línea">⏺ Sincronizar letra</button>
             <button id="btnVid" data-act="toggleVideo" title="Ocultar la imagen del video y dejar solo el audio (V)">Ocultar video</button>
           </div>
+          <div class="ctl-row"><span class="lbl">Ajustar letra</span>
+            <button data-act="syncEarlier" title="La letra va tarde: adelantarla medio segundo (,)">◀ 0.5 s antes</button>
+            <button data-act="syncLater" title="La letra va adelantada: atrasarla medio segundo (.)">0.5 s después ▶</button>
+          </div>
         </div>
         <p class="hint">Espacio ▶/⏸ · ←/→ 5 s · ↑/↓ línea · R repetir línea · <a href="#" data-act="help" style="color:inherit">más atajos</a></p>
       </div>
@@ -337,6 +366,10 @@ Letra con acordes</pre>
           <button data-act="recClear">Borrar tiempos</button>
           <button data-act="rec">Terminar</button>
         </div>
+        <div class="chords-banner" id="chordsBanner" hidden>
+          <span>🎹 Esta canción aún no tiene acordes.</span>
+          <button class="primary" data-act="pasteChords">Agregar acordes</button>
+        </div>
         <div class="lyrics" id="lyrics"></div>
       </div>
     </div>
@@ -359,6 +392,7 @@ Letra con acordes</pre>
       <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Más lento / más rápido</dd>
       <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Subir / bajar tono de los acordes</dd>
       <dt><kbd>C</kbd></dt><dd>Mostrar / ocultar acordes</dd>
+      <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Adelantar / atrasar la letra medio segundo (si no coincide con el video)</dd>
       <dt><kbd>V</kbd></dt><dd>Ocultar / mostrar el video</dd>
       <dt><kbd>N</kbd> / <kbd>P</kbd></dt><dd>Canción siguiente / anterior</dd>
       <dt><kbd>?</kbd></dt><dd>Esta ayuda</dd>
@@ -366,9 +400,55 @@ Letra con acordes</pre>
     <h3>Sincronizar la letra con el video</h3>
     <p>Pulsa <b>⏺ Sincronizar letra</b>, reproduce el video y presiona <kbd>Enter</kbd> en el momento en que empieza cada línea marcada en rojo. Si te equivocas, <kbd>Retroceso</kbd> deshace la última marca, o haz clic en una línea para volver a marcar desde ahí. Solo hay que hacerlo una vez por canción: los tiempos quedan escritos en el setlist.</p>
     <p>Si una canción no tiene tiempos, la letra avanza de forma aproximada según la duración del video.</p>
+    <h3>Buscar canciones automáticamente</h3>
+    <p>Pulsa <b>🔎 Buscar canciones</b> y pega tu lista (una canción por línea, “Canción: Artista” en cualquier orden). El programa busca el video en YouTube, la letra ya sincronizada (lrclib.net) y los acordes (Cifra Club), y abre cada canción en su pestaña. Si una canción queda sin acordes, ábrela y pulsa <b>Agregar acordes</b>: copia la letra con acordes de cualquier página, pégala, y el programa la acomoda con los tiempos solo. Si la letra va adelantada o atrasada respecto al video, usa <b>Ajustar letra</b> (teclas <kbd>,</kbd> y <kbd>.</kbd>).</p>
     <h3>Pestañas</h3>
     <p><b>Abrir todas</b> crea una pestaña por canción dentro del programa (arriba). <b>Abrir en pestañas del navegador</b> abre cada canción en su propia pestaña de Chrome/Edge; si el navegador las bloquea, permite las “ventanas emergentes” para este sitio con el icono de la barra de direcciones y vuelve a intentarlo.</p>
     <p>Todo se guarda automáticamente en este navegador. Usa <b>Guardar .txt</b> para tener una copia de seguridad o pasar tu setlist a otra computadora.</p>
+  </div>
+</dialog>
+
+<dialog id="searchDlg" class="wide">
+  <div class="dlg-head"><h2>🔎 Buscar canciones automáticamente</h2><button class="ghost" data-act="searchClose" title="Cerrar (la búsqueda sigue en segundo plano)">✕</button></div>
+  <div class="dlg-body">
+    <div id="searchForm">
+      <p class="muted">Pega tu lista, una canción por línea, con el nombre y el artista (en cualquier orden). El programa busca el <b>video de YouTube</b>, la <b>letra sincronizada</b> y los <b>acordes</b>, y abre cada canción en su pestaña.</p>
+      <textarea id="searchInput" spellcheck="false" placeholder="Seven Nation Army: The White Stripes
+Zombie: The Cranberries
+3. De música ligera: Soda Stereo
+Creedence: Have You Ever Seen the Rain
+..."></textarea>
+      <label class="check"><input type="checkbox" id="searchReplace"> Reemplazar el setlist actual (si no, se agregan al final)</label>
+    </div>
+    <div class="search-top">
+      <div class="progress"><div id="searchBar"></div></div>
+      <span id="searchProgress"></span>
+    </div>
+    <ol class="search-rows" id="searchRows"></ol>
+    <div class="dlg-actions">
+      <button class="primary" id="searchStart" data-act="searchStart">Buscar y abrir</button>
+      <button id="searchStop" data-act="searchStop" hidden>Detener</button>
+      <span id="searchAfter" hidden>
+        <button class="primary" data-act="searchOpenFirst">Empezar a ensayar</button>
+        <button data-act="searchBrowserTabs">Abrir en pestañas del navegador</button>
+        <button data-act="searchReset">Buscar otra lista</button>
+      </span>
+    </div>
+    <p class="muted small">✅ completa · 🟡 le falta algo (video, letra o acordes: los acordes se pueden agregar después desde la canción) · ❌ no encontrada. Revisa siempre que el video y los acordes sean los correctos.</p>
+  </div>
+</dialog>
+
+<dialog id="pasteDlg" class="wide">
+  <div class="dlg-head"><h2>🎹 Agregar acordes</h2><button class="ghost" data-act="pasteClose">✕</button></div>
+  <div class="dlg-body">
+    <p class="muted">1. Busca los acordes: <span class="links" id="pasteLinks"></span><br>
+    2. Copia la letra con acordes de la página (o el enlace de Cifra Club) y pégala aquí. El programa la acomoda con los tiempos del video automáticamente.</p>
+    <textarea id="pasteInput" spellcheck="false" placeholder="Em              C
+Another head hangs lowly
+G               D
+Child is slowly taken
+..."></textarea>
+    <div class="dlg-actions"><button class="primary" data-act="pasteApply">Agregar a la canción</button><button data-act="pasteClose">Cancelar</button></div>
   </div>
 </dialog>
 
@@ -575,6 +655,12 @@ function parseSong(start, end, idx) {
     const bh = tr.match(BRACKET_HDR_RE);
     if (bh && !CHORD_RE.test(bh[1].trim())) { song.items.push({ type: 'hdr', text: bh[1].trim() }); continue; }
 
+    const bc = tr.match(/^\[([^\]]+)\]\s*:?\s+(.+)$/);
+    if (bc && !CHORD_RE.test(bc[1].trim()) && !TIME_ONLY_RE.test('[' + bc[1] + ']') && isChordLine(bc[2])) {
+      song.items.push({ type: 'hdr', text: bc[1].trim() });
+      addUnit({ kind: 'chords', tokens: bc[2].trim().split(/\s+/), first: i, pair: false, tagInl: -1, time: null });
+      continue;
+    }
     let t = null, body = raw, inl = -1;
     const im = raw.match(TIME_RE);
     if (im) { t = parseT(im); body = raw.slice(im[0].length); inl = i; }
@@ -767,6 +853,7 @@ function showNoVideo(s) {
 }
 function showPlayerError(code) {
   const s = curSong(); if (!s) return;
+  if ([2, 5, 100, 101, 150, 153].includes(code) && tryAlternateVideo()) return;
   const ov = $('#playerOverlay');
   let msg = 'No se pudo reproducir este video.';
   if (code === 101 || code === 150 || code === 153) msg = 'El dueño de este video no permite reproducirlo fuera de YouTube. Prueba con otro enlace (por ejemplo un video con letra, un cover o un tutorial).';
@@ -805,6 +892,7 @@ function renderSongHeader() {
   if (s.units.length) chips.push(timed ? `<span class="chip time">⏱ sincronizada ${timed}/${s.units.length}</span>` : `<span class="chip notime">⏱ sin sincronizar (avance aproximado)</span>`);
   $('#songChips').innerHTML = chips.join('');
   $('#trVal').textContent = (n > 0 ? '+' : '') + n;
+  $('#chordsBanner').hidden = s.chordCount > 0;
 }
 function segHTML(segs, tr) {
   let h = '';
@@ -1260,6 +1348,434 @@ function importText(txt) {
   toast('Archivo cargado: ' + S.songs.length + ' canciones');
 }
 
+
+/* =========================================================
+   Búsqueda automática: video (YouTube), letra sincronizada (lrclib.net)
+   y acordes (Cifra Club). Las peticiones pasan por el servidor local.
+   ========================================================= */
+const API_OK = location.protocol.startsWith('http');
+async function apiGet(url) {
+  try {
+    const r = await fetch('/api/get?url=' + encodeURIComponent(url));
+    return { ok: r.ok, status: r.status, text: await r.text() };
+  } catch (e) { return { ok: false, status: 0, text: '' }; }
+}
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/&/g, ' y ').replace(/['’`´]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
+}
+function dice(a, b) {
+  a = norm(a); b = norm(b);
+  if (!a || !b) return 0; if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const A = new Map(); for (let i = 0; i < a.length - 1; i++) { const g = a.substr(i, 2); A.set(g, (A.get(g) || 0) + 1); }
+  let inter = 0; const B = new Map(); for (let i = 0; i < b.length - 1; i++) { const g = b.substr(i, 2); B.set(g, (B.get(g) || 0) + 1); }
+  for (const [g, c] of A) if (B.has(g)) inter += Math.min(c, B.get(g));
+  return 2 * inter / (a.length - 1 + b.length - 1);
+}
+function sim(a, b) {
+  const na = norm(a), nb = norm(b); if (!na || !nb) return 0;
+  let s = dice(na, nb);
+  if ((' ' + nb + ' ').includes(' ' + na + ' ') || (' ' + na + ' ').includes(' ' + nb + ' ')) s = Math.max(s, 0.85);
+  return s;
+}
+function slug(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/&/g, 'e').replace(/['’`´.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function parseRequestList(txt) {
+  return txt.split(/\r?\n/).map((l) => l
+    .replace(/^\s*(?:\d+\s*[.)\-–:]|[-•*·])\s*/, '')
+    .replace(/^["“”«']+|["“”»']+$/g, '').trim())
+    .filter((l) => l && !l.startsWith('//'))
+    .map((l) => {
+      const m = l.match(/^(.+?)\s*(?::|\s[-–—]\s|\sby\s|\s\/\s)\s*(.+)$/i);
+      return m ? { raw: l, a: m[1].trim(), b: m[2].trim() } : { raw: l, a: l, b: '' };
+    });
+}
+function parseLRC(txt) {
+  const out = [];
+  for (const line of String(txt || '').split(/\r?\n/)) {
+    const m = line.match(/^\s*\[(\d+):(\d+(?:[.,]\d+)?)\]\s*(.*)$/);
+    if (m && m[3].trim()) out.push({ t: +m[1] * 60 + parseFloat(m[2].replace(',', '.')), text: m[3].trim() });
+  }
+  return out;
+}
+function safeLine(l) { return l.replace(/^(\s*)#/, '$1＃').replace(/^(\s*)\/\//, '$1/ /'); }
+
+/* ---- letra (lrclib) ---- */
+const LRC_BAD = /\b(cover|live|en vivo|remix|karaoke|acoustic|ac[uú]stic[oa]|instrumental|slowed|sped up|8d|demo|tribute|tributo|reverb)\b/i;
+async function findLyrics(req) {
+  const qs = [req.a + ' ' + req.b];
+  if (req.b) qs.push(req.a);
+  for (const q of qs) {
+    const r = await apiGet('https://lrclib.net/api/search?q=' + encodeURIComponent(q.trim()));
+    if (!r.ok) continue;
+    let list; try { list = JSON.parse(r.text); } catch (e) { continue; }
+    if (!Array.isArray(list) || !list.length) continue;
+    const scored = list.map((x) => {
+      const t = x.trackName || '', ar = x.artistName || '';
+      let o1, o2 = -1;
+      if (req.b) { o1 = sim(t, req.a) + sim(ar, req.b); o2 = sim(t, req.b) + sim(ar, req.a); }
+      else o1 = 2 * Math.max(sim(t + ' ' + ar, req.a), sim(ar + ' ' + t, req.a));
+      let s = Math.max(o1, o2);
+      if (x.syncedLyrics) s += 0.45;
+      if (x.instrumental || !(x.plainLyrics || x.syncedLyrics)) s -= 3;
+      if (LRC_BAD.test(t)) s -= 0.8;
+      if (/ - /.test(t)) s -= 0.25;
+      return { x, s, swapped: o2 > o1 };
+    }).sort((p, q) => q.s - p.s);
+    const best = scored[0];
+    if (best.s < 1.15) continue;
+    // duración: mediana de los mejores resultados (más fiable que uno solo)
+    const durs = scored.filter((p) => p.s >= best.s - 0.5 && p.x.duration).slice(0, 7).map((p) => p.x.duration).sort((a, b) => a - b);
+    const duration = durs.length ? durs[Math.floor(durs.length / 2)] : best.x.duration;
+    // de los resultados con la duración típica, preferir el sincronizado con mejor puntaje
+    const pick = scored.find((p) => p.s >= best.s - 0.5 && p.x.syncedLyrics && Math.abs((p.x.duration || 0) - duration) <= 4) || best;
+    return {
+      swapped: best.swapped, duration,
+      artistName: pick.x.artistName, trackName: pick.x.trackName,
+      synced: parseLRC(pick.x.syncedLyrics), plain: pick.x.plainLyrics || ''
+    };
+  }
+  return null;
+}
+
+/* ---- video (YouTube) ---- */
+function parseLen(s) { if (!s) return 0; return s.split(':').reduce((a, v) => a * 60 + (+v || 0), 0); }
+async function findVideos(title, artist, duration) {
+  const q = (artist + ' ' + title).trim();
+  const r = await apiGet('https://www.youtube.com/results?hl=es-419&search_query=' + encodeURIComponent(q));
+  if (!r.ok) return [];
+  const m = r.text.match(/ytInitialData\s*=\s*(\{[\s\S]+?\});\s*<\/script>/);
+  if (!m) return [];
+  let data; try { data = JSON.parse(m[1]); } catch (e) { return []; }
+  const vids = [];
+  (function walk(o) {
+    if (!o || typeof o !== 'object') return;
+    if (o.videoRenderer && o.videoRenderer.videoId) {
+      const v = o.videoRenderer;
+      vids.push({
+        id: v.videoId,
+        title: (v.title && v.title.runs && v.title.runs.map((x) => x.text).join('')) || '',
+        len: parseLen(v.lengthText && v.lengthText.simpleText),
+        owner: (v.ownerText && v.ownerText.runs && v.ownerText.runs[0].text) || ''
+      });
+    }
+    for (const k in o) walk(o[k]);
+  })(data);
+  const T = norm(title);
+  vids.forEach((v, k) => {
+    const t = v.title.toLowerCase(), ow = v.owner.toLowerCase();
+    let s = -k * 0.15;
+    if (duration && v.len) { const d = Math.abs(v.len - duration); s += d <= 2 ? 3 : d <= 5 ? 1.5 : d <= 15 ? 0 : -1; }
+    if (!norm(v.title).includes(T) && sim(v.title, title) < 0.45) s -= 2.5;
+    if (/\baudio\b/.test(t)) s += 1.2;
+    if (/\b(lyrics?|letra)\b/.test(t)) s += 0.8;
+    if (/ - (topic|tema)$/.test(ow)) s += 1.5;
+    if (/\b(live|en vivo|ao vivo|cover|karaoke|tutorial|piano|guitar|guitarra|lesson|clase|reaction|reacci[oó]n|remix|instrumental|8d|slowed|sped|bass|drum|bater[ií]a)\b/.test(t)) s -= 3;
+    if (!v.len || v.len > 900) s -= 5;
+    v.s = s;
+  });
+  return vids.sort((a, b) => b.s - a.s).slice(0, 6);
+}
+
+/* ---- acordes (Cifra Club) ---- */
+function labelChords(l) { // "[Intro] C G Am" o "Intro: C G Am"  ->  { prefix, rest }
+  const m = l.match(/^(\s*\[[^\]]+\]\s*:?\s*|\s*[A-Za-zÁÉÍÓÚáéíóúñÑ][\wÁÉÍÓÚáéíóúñÑ .-]{0,24}:\s*)(.+)$/);
+  return m && isChordLine(m[2]) && !CHORD_RE.test(m[1].replace(/[\[\]:\s]/g, '')) ? { prefix: m[1], rest: m[2] } : null;
+}
+function transposeSheet(text, n) {
+  if (!n) return text;
+  return text.split('\n').map((l) => {
+    const lc = labelChords(l);
+    if (lc) return lc.prefix + lc.rest.trim().split(/\s+/).map((c) => transposeChord(c, n, false)).join('  ');
+    if (isChordLine(l)) {
+      let out = ''; const re = /\S+/g; let m;
+      while ((m = re.exec(l))) {
+        const c = transposeChord(m[0], n, false);
+        out = out.length < m.index ? out.padEnd(m.index) : out + (out ? ' ' : '');
+        out += c;
+      }
+      return out;
+    }
+    return l.replace(/\[([^\]]+)\]/g, (all, c) => (CHORD_RE.test(c.trim()) ? '[' + transposeChord(c.trim(), n, false) + ']' : all));
+  }).join('\n');
+}
+const PT_SECTIONS = [
+  [/\[(primeira|segunda|terceira|quarta|quinta) parte\]/i, (m, n) => '[Parte ' + ({ primeira: 1, segunda: 2, terceira: 3, quarta: 4, quinta: 5 })[n.toLowerCase()] + ']'],
+  [/\[refr[aã]o\]/i, '[Coro]'], [/\[pr[eé]-?refr[aã]o\]/i, '[Pre-coro]'], [/\[ponte\]/i, '[Puente]'],
+  [/\[(verse|verso)\s*(\d*)\]/i, (m, a, n) => '[Verso' + (n ? ' ' + n : '') + ']'], [/\[chorus\]/i, '[Coro]'], [/\[pre-?chorus\]/i, '[Pre-coro]'], [/\[bridge\]/i, '[Puente]'], [/\[outro\]/i, '[Final]'],
+  [/\[solo\]/i, '[Solo]'], [/\[final\]/i, '[Final]'], [/\[intro\]/i, '[Intro]'], [/\[tab\s*-\s*([^\]]+)\]/i, '[$1]']
+];
+function cleanSheet(txt) {
+  const out = [];
+  for (let l of String(txt).replace(/\r/g, '').replace(/ /g, ' ').replace(/\t/g, '    ').split('\n')) {
+    l = l.replace(/\s+$/, '');
+    if (l.trim()) {
+      if (/^\s*[EADGBe]\s?[|:]/.test(l)) continue;                 // tablatura
+      if (/^[\s|\-0-9hpbrx\/\\~^()]+$/.test(l) && /-{3,}/.test(l)) continue;
+      if (/^\s*(capo\b|capotraste|afinaci[oó]n|afina[cç][aã]o|tom:|composi[cç][aã]o|cifra:)/i.test(l)) continue;
+    }
+    for (const [re, rep] of PT_SECTIONS) l = l.replace(re, rep);
+    out.push(safeLine(l));
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+async function findChords(cands) {
+  const tried = new Set();
+  for (const c of cands) {
+    const a = slug(c.artist), t = slug(c.title);
+    if (!a || !t) continue;
+    const url = `https://www.cifraclub.com/${a}/${t}/`;
+    if (tried.has(url)) continue; tried.add(url);
+    const r = await apiGet(url);
+    if (!r.ok || !/<pre/i.test(r.text)) continue;
+    const res = parseChordPage(r.text);
+    if (res) { res.url = url; return res; }
+  }
+  return null;
+}
+function parseChordPage(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const pres = [...doc.querySelectorAll('pre')];
+  if (!pres.length) return null;
+  const pre = pres.sort((a, b) => b.textContent.length - a.textContent.length)[0];
+  pre.querySelectorAll('.tablatura, [class*="tablatura"], .tab').forEach((e) => e.remove());
+  let text = pre.textContent;
+  if (!pre.querySelector('b') && !text.split('\n').some((l) => isChordLine(l))) return null;
+  let key = '';
+  const tom = doc.querySelector('#cifra_tom a, #cifra_tom');
+  if (tom) { const m = tom.textContent.replace(/^\s*tom:?\s*/i, '').trim().match(/^\S+/); if (m && CHORD_RE.test(m[0])) key = m[0]; }
+  let capo = 0;
+  const capoEl = doc.querySelector('#cifra_capo');
+  const capoTxt = capoEl ? capoEl.textContent : ((html.match(/capotraste[^<]{0,40}/i) || [''])[0]);
+  const cm = capoTxt.match(/(\d+)/); if (cm) capo = clamp(+cm[1], 0, 11);
+  if (capo) { text = transposeSheet(text, capo); if (key) key = transposeChord(key, capo, false); } // tonos reales para teclado
+  return { text: cleanSheet(text), key, capo };
+}
+
+/* ---- unir acordes + tiempos ---- */
+function isLyricish(l) {
+  const tr = l.trim();
+  if (!tr || isStructural(tr) || TIME_RE.test(l)) return false;
+  if (LABEL_RE.test(l) || isChordLine(l) || labelChords(l)) return false;
+  return !!l.replace(/\[[^\]]*\]/g, '').trim();
+}
+function mergeSheet(sheet, lrc) {
+  const lines = sheet.split('\n'); const out = []; let j = 0, matched = 0, total = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (!lrc.length || !isLyricish(l)) { out.push(l); continue; }
+    total++;
+    const text = l.replace(/\[[^\]]*\]/g, '');
+    let best = -1, bs = 0;
+    for (let k = j; k < Math.min(lrc.length, j + 16); k++) {
+      const s = dice(text, lrc[k].text) - (k - j) * 0.012;
+      if (s > bs) { bs = s; best = k; }
+    }
+    if (best >= 0 && bs >= 0.5) {
+      const tag = fmtTag(lrc[best].t);
+      if (i > 0 && isChordLine(lines[i - 1]) && out[out.length - 1] === lines[i - 1]) { out.splice(out.length - 1, 0, tag); out.push(l); }
+      else out.push(tag + ' ' + l);
+      j = best + 1; matched++;
+    } else out.push(l);
+  }
+  return { text: out.join('\n'), matched, total };
+}
+function lyricsBody(ly) {
+  if (ly.synced.length) {
+    const out = []; let prev = null;
+    for (const e of ly.synced) { if (prev != null && e.t - prev > 7) out.push(''); out.push(fmtTag(e.t) + ' ' + safeLine(e.text)); prev = e.t; }
+    return out.join('\n');
+  }
+  return ly.plain.split(/\r?\n/).map(safeLine).join('\n').trim();
+}
+
+/* ---- buscar una canción completa ---- */
+async function searchSong(req, onStep) {
+  const res = { title: req.b ? req.a : req.a, artist: req.b, video: null, alts: [], lyrics: null, chords: null, synced: false };
+  onStep('letra');
+  const ly = await findLyrics(req);
+  if (ly) { res.lyrics = ly; if (ly.swapped) { res.title = req.b; res.artist = req.a; } }
+  onStep('video');
+  let vids = await findVideos(res.title, res.artist, ly && ly.duration);
+  if (!vids.length) { await new Promise((r) => setTimeout(r, 1500)); vids = await findVideos(res.title + ' audio', res.artist, ly && ly.duration); }
+  if (vids.length) { res.video = vids[0].id; res.alts = vids.slice(1, 5).map((v) => v.id); }
+  onStep('acordes');
+  const cands = [];
+  if (ly && ly.artistName && !/ - /.test(ly.artistName)) cands.push({ artist: ly.artistName, title: res.title });
+  cands.push({ artist: res.artist, title: res.title });
+  if (ly && ly.trackName && !/ - |\(/.test(ly.trackName)) cands.push({ artist: (ly.artistName || res.artist), title: ly.trackName });
+  if (res.artist) res.chords = await findChords(cands);
+  // armar el texto de la canción
+  const head = ['# ' + res.title + (res.artist ? ' - ' + res.artist : '')];
+  if (res.video) head.push('https://www.youtube.com/watch?v=' + res.video);
+  if (res.alts.length) head.push('// otros videos: ' + res.alts.join(' '));
+  head.push(res.chords ? '// acordes: ' + res.chords.url : '// acordes: no encontrados (usa “Agregar acordes” en la canción)');
+  if (res.chords && res.chords.key) head.push('Tono: ' + res.chords.key);
+  let body = '';
+  const lrc = ly ? ly.synced : [];
+  if (res.chords) { const m = mergeSheet(res.chords.text, lrc); body = m.text; res.synced = m.matched > 0; }
+  else if (ly) { body = lyricsBody(ly); res.synced = ly.synced.length > 0; }
+  res.block = head.join('\n') + '\n\n' + body;
+  return res;
+}
+
+/* ---- interfaz de búsqueda ---- */
+const SR = { running: false, cancel: false, rows: [], done: 0, newTabs: [] };
+function openSearch() {
+  if (!API_OK) { toast('La búsqueda automática necesita abrir el programa con “Iniciar Ensayo.bat”.', 6000); return; }
+  $('#searchDlg').showModal();
+  if (!SR.running && !SR.rows.length) setTimeout(() => $('#searchInput').focus(), 50);
+}
+function renderSearchRows() {
+  const box = $('#searchRows');
+  box.innerHTML = SR.rows.map((r) => {
+    const icon = r.state === 'wait' ? '⏳' : r.state === 'busy' ? '🔎' : r.state === 'ok' ? '✅' : r.state === 'partial' ? '🟡' : '❌';
+    const parts = [];
+    if (r.state === 'busy') parts.push('buscando ' + (r.step || '') + '…');
+    if (r.res) {
+      parts.push(r.res.video ? '▶ video' : '<span class="miss">sin video</span>');
+      parts.push(r.res.chords ? '🎹 acordes' : '<span class="miss">sin acordes</span>');
+      parts.push(r.res.lyrics ? (r.res.synced ? '⏱ sincronizada' : '📝 letra') : '<span class="miss">sin letra</span>');
+    }
+    return `<li><span class="ic">${icon}</span><span class="nm">${esc(r.res ? r.res.title + (r.res.artist ? ' — ' + r.res.artist : '') : r.req.raw)}</span><span class="st">${parts.join(' · ')}</span></li>`;
+  }).join('');
+  const n = SR.rows.length;
+  $('#searchProgress').textContent = SR.running ? `Buscando ${Math.min(SR.done + 1, n)} de ${n}…` : (n ? `Listo: ${n} canciones` : '');
+  $('#searchBar').style.width = n ? (SR.done / n * 100) + '%' : '0';
+  $('#searchStart').hidden = SR.running; $('#searchStop').hidden = !SR.running;
+  $('#searchAfter').hidden = SR.running || !n;
+  $('#searchForm').hidden = SR.running || n > 0;
+  const chip = $('#searchChip');
+  chip.hidden = !SR.running; chip.textContent = `🔎 ${SR.done}/${n}`;
+}
+async function startSearch() {
+  const reqs = parseRequestList($('#searchInput').value);
+  if (!reqs.length) { toast('Pega tu lista de canciones, una por línea (ej. “Zombie: The Cranberries”).'); return; }
+  const replace = $('#searchReplace').checked || S.text.trim() === EXAMPLE.trim() || !S.text.trim();
+  if (replace && S.text.trim() && S.text.trim() !== EXAMPLE.trim() && !confirm('¿Reemplazar tu setlist actual por estas canciones?\n(Tip: usa “Guardar .txt” antes si quieres conservarlo)')) return;
+  SR.running = true; SR.cancel = false; SR.done = 0; SR.newTabs = [];
+  SR.rows = reqs.map((req) => ({ req, state: 'wait' }));
+  renderSearchRows();
+  if (replace) { S.tabs = []; S.active = null; commitLines([]); renderTabs(); if (!$('#viewSetlist').hidden) showSetlist(); }
+  for (const row of SR.rows) {
+    if (SR.cancel) break;
+    row.state = 'busy'; renderSearchRows();
+    try {
+      row.res = await searchSong(row.req, (step) => { row.step = step; renderSearchRows(); });
+      row.state = row.res.video && row.res.chords && row.res.lyrics ? 'ok' : (row.res.video || row.res.lyrics ? 'partial' : 'fail');
+      const L = S.text.trim() ? S.lines.slice() : [];
+      if (L.length) L.push('');
+      L.push(...row.res.block.split('\n'));
+      commitLines(L);
+      const idx = S.songs.length - 1;
+      if (S.songs[idx]) { openTab(idx, false); SR.newTabs.push(idx); }
+      if (!$('#viewSetlist').hidden) { $('#setlistText').value = S.text; renderSongList(); }
+    } catch (e) { console.error(e); row.state = 'fail'; }
+    SR.done++; renderSearchRows();
+  }
+  SR.running = false; renderSearchRows();
+  const ok = SR.rows.filter((r) => r.state === 'ok').length;
+  toast(`Búsqueda terminada: ${SR.rows.length} canciones (${ok} completas) ✓`, 5000);
+  if (!S.active && SR.newTabs.length) { const tb = S.tabs.find((t) => t.i === SR.newTabs[0]); if (tb && !$('#searchDlg').open) activate_(tb); }
+}
+function searchOpenFirst() {
+  $('#searchDlg').close();
+  const tb = S.tabs.find((t) => t.i === SR.newTabs[0]) || S.tabs[0];
+  if (tb) activate_(tb);
+}
+function searchReset() { SR.rows = []; SR.done = 0; $('#searchInput').value = ''; renderSearchRows(); $('#searchInput').focus(); }
+function openNewInBrowserTabs() {
+  const base = location.href.split('#')[0]; let blocked = 0;
+  const list = SR.newTabs.length ? SR.newTabs : S.songs.map((s) => s.idx);
+  for (const i of list) { const s = S.songs[i]; if (!s) continue; if (!window.open(base + '#c=' + i + '&t=' + encodeURIComponent(s.title), '_blank')) blocked++; }
+  if (blocked) toast(`El navegador bloqueó ${blocked} pestaña(s). Permite las ventanas emergentes para este sitio (icono en la barra de direcciones) y vuelve a intentarlo.`, 9000);
+}
+
+/* ---- agregar acordes a una canción ---- */
+function songBodyRange(s) {
+  let b = s.start + 1;
+  while (b < s.end) { const tr = S.lines[b].trim(); if (!tr || tr.startsWith('//') || URL_LINE_RE.test(tr) || META_RE.test(tr)) b++; else break; }
+  // no comerse las líneas en blanco del final que separan canciones
+  let e = s.end; while (e > b && !S.lines[e - 1].trim()) e--;
+  return [b, e];
+}
+function openPasteChords() {
+  const s = curSong(); if (!s) return;
+  $('#pasteInput').value = '';
+  const q = encodeURIComponent(s.title.replace(/ - /, ' ') + ' acordes');
+  $('#pasteLinks').innerHTML =
+    `<a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google ↗</a>` +
+    `<a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(s.title.replace(/ - /, ' '))}" target="_blank" rel="noopener">Ultimate Guitar ↗</a>` +
+    `<a href="https://www.google.com/search?q=${encodeURIComponent('cifraclub ' + s.title.replace(/ - /, ' '))}" target="_blank" rel="noopener">Cifra Club ↗</a>`;
+  $('#pasteDlg').showModal();
+  setTimeout(() => $('#pasteInput').focus(), 50);
+}
+async function applyPastedChords() {
+  const s = curSong(); if (!s) return;
+  let txt = $('#pasteInput').value.trim();
+  if (!txt) { toast('Pega primero los acordes con la letra.'); return; }
+  let key = '';
+  if (/^https?:\/\/(www\.)?cifraclub\.com(\.br)?\/\S+$/i.test(txt) && API_OK) {
+    const r = await apiGet(txt.replace(/cifraclub\.com\.br/, 'cifraclub.com').replace(/^http:/, 'https:'));
+    const res = r.ok ? parseChordPage(r.text) : null;
+    if (!res) { toast('No se pudo leer esa página. Copia el texto de los acordes y pégalo aquí.', 6000); return; }
+    txt = res.text; key = res.key;
+  } else {
+    const cm = txt.match(/capo(?:traste)?[^\n\d]{0,25}(\d+)/i);
+    let capo = cm ? clamp(+cm[1], 0, 11) : 0;
+    if (capo && !confirm(`Estos acordes usan capo en el traste ${capo} (guitarra).\n¿Convertirlos a los acordes reales para teclado?`)) capo = 0;
+    txt = cleanSheet(transposeSheet(txt.replace(/\r/g, ''), capo));
+  }
+  if (!s.units.length && !txt) return;
+  const lrc = s.units.filter((u) => u.time != null).map((u) => ({ t: u.time, text: (u.segs || []).map((g) => g.t).join('') })).filter((e) => e.text.trim());
+  const m = mergeSheet(txt, lrc);
+  const L = S.lines.slice();
+  const [b, e] = songBodyRange(s);
+  const ins = m.text.split('\n');
+  if (key && !s.meta.Tono) ins.unshift('Tono: ' + key, '');
+  if (s.start < 0) { L.splice(0, L.length, '# ' + s.title, '', ...ins); }
+  else L.splice(b, e - b, ...ins);
+  // marcar que ya tiene acordes
+  for (let i = s.start + 1; i < b; i++) if (/^\/\/\s*acordes:/.test(L[i])) L[i] = '// acordes: pegados a mano';
+  commitLines(L);
+  $('#pasteDlg').close();
+  renderSongHeader(); renderLyrics(false);
+  toast(lrc.length ? `Acordes agregados ✓ (${m.matched} de ${m.total} líneas sincronizadas automáticamente)` : 'Acordes agregados ✓', 5000);
+}
+
+/* ---- probar otro video si el actual no se puede insertar ---- */
+function tryAlternateVideo() {
+  const s = curSong(); if (!s) return false;
+  for (let i = s.start + 1; i < s.end; i++) {
+    const m = S.lines[i].match(/^\/\/\s*otros videos:\s*(.*)$/);
+    if (!m) continue;
+    const ids = m[1].split(/\s+/).filter((x) => /^[A-Za-z0-9_-]{11}$/.test(x));
+    if (!ids.length) return false;
+    const next = ids.shift();
+    const L = S.lines.slice();
+    L[i] = ids.length ? '// otros videos: ' + ids.join(' ') : '// otros videos: (ninguno)';
+    for (let k = s.start + 1; k < s.end; k++) if (URL_LINE_RE.test(L[k].trim())) { L[k] = 'https://www.youtube.com/watch?v=' + next; break; }
+    commitLines(L);
+    toast('Ese video no se puede reproducir aquí; probando otro…', 2500);
+    const ns = curSong(); if (ns && ns.videoId) loadVideo(ns.videoId, 0);
+    return true;
+  }
+  return false;
+}
+
+/* ---- ajustar sincronía ---- */
+function shiftTimes(delta) {
+  const s = curSong(); if (!s) return;
+  if (!s.units.some((u) => u.time != null)) { toast('Esta canción no tiene tiempos. Usa ⏺ Sincronizar letra.', 3000); return; }
+  const L = S.lines.slice();
+  for (let i = s.units.length - 1; i >= 0; i--) { const u = s.units[i]; if (u.time != null) writeUnitTime(L, u, Math.max(0, Math.round((u.time + delta) * 10) / 10)); }
+  commitLines(L); renderLyrics(false);
+  toast(delta < 0 ? 'Letra adelantada 0.5 s' : 'Letra atrasada 0.5 s', 1200);
+}
+
 const ACT = {
   tabHome: () => activate_(null),
   tab: (b, e) => { if (e.target.closest('[data-act="tabClose"]')) return; const tb = S.tabs.find((t) => t.i === +b.dataset.i); if (tb) activate_(tb); },
@@ -1288,6 +1804,10 @@ const ACT = {
   trUp: () => changeTranspose(1), trDown: () => changeTranspose(-1), trReset: () => changeTranspose(0),
   fontUp: () => changeFont(2), fontDown: () => changeFont(-2),
   edit: editSong,
+  search: openSearch, searchStart: startSearch, searchStop: () => { SR.cancel = true; toast('Se detendrá al terminar la canción actual', 2500); },
+  searchClose: () => $('#searchDlg').close(), searchOpenFirst, searchReset, searchBrowserTabs: openNewInBrowserTabs,
+  pasteChords: openPasteChords, pasteApply: applyPastedChords, pasteClose: () => $('#pasteDlg').close(),
+  syncEarlier: () => shiftTimes(-0.5), syncLater: () => shiftTimes(0.5),
   useUrl,
   searchYT: () => { const s = curSong(); if (s) window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(s.title), '_blank', 'noopener'); },
   help: (b, e) => { e.preventDefault(); $('#helpDlg').showModal(); },
@@ -1329,7 +1849,7 @@ document.addEventListener('keydown', (e) => {
     if (tg.id === 'urlInput' && e.key === 'Enter') { e.preventDefault(); useUrl(); }
     return;
   }
-  if ($('#helpDlg').open) return;
+  if (document.querySelector('dialog[open]')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '?') { e.preventDefault(); $('#helpDlg').showModal(); return; }
   if ($('#viewSong').hidden || !curSong()) return;
@@ -1355,6 +1875,8 @@ document.addEventListener('keydown', (e) => {
     case '+': case '=': handled(); changeTranspose(1); break;
     case '-': case '_': handled(); changeTranspose(-1); break;
     case 'c': case 'C': handled(); ACT.toggleChords(); break;
+    case ',': handled(); shiftTimes(-0.5); break;
+    case '.': handled(); shiftTimes(0.5); break;
     case 'v': case 'V': handled(); ACT.toggleVideo(); break;
     case 'n': case 'N': case 'p': case 'P': {
       handled(); if (!S.tabs.length) break;

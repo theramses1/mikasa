@@ -4,6 +4,38 @@
 #  por eso el programa necesita este pequeno servidor local.)
 
 $ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+# Sitios que el programa puede consultar para buscar canciones
+$allowedHosts = @('www.youtube.com', 'youtube.com', 'lrclib.net', 'www.cifraclub.com', 'cifraclub.com')
+$browserUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+
+function Get-Remote([string]$target) {
+    $u = $null
+    if (-not [Uri]::TryCreate($target, [UriKind]::Absolute, [ref]$u)) { return @(400, 'url invalida') }
+    if ($u.Scheme -ne 'https' -or -not ($allowedHosts -contains $u.Host.ToLower())) { return @(403, 'sitio no permitido') }
+    $wr = [Net.HttpWebRequest]::Create($u)
+    $wr.UserAgent = $browserUA
+    $wr.Accept = 'text/html,application/json;q=0.9,*/*;q=0.8'
+    $wr.Headers.Add('Accept-Language', 'es-419,es;q=0.9,en;q=0.8')
+    $wr.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
+    $wr.Timeout = 20000
+    $wr.ReadWriteTimeout = 20000
+    $resp = $null
+    try {
+        $resp = $wr.GetResponse()
+    } catch {
+        $ex = $_.Exception
+        while ($ex -ne $null -and -not ($ex -is [Net.WebException])) { $ex = $ex.InnerException }
+        if ($ex -ne $null -and $ex.Response -ne $null) { $resp = $ex.Response } else { return @(502, 'sin conexion') }
+    }
+    try {
+        $code = [int]$resp.StatusCode
+        $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+        $text = $sr.ReadToEnd()
+        $sr.Close()
+    } finally { $resp.Close() }
+    return @($code, $text)
+}
 $Host.UI.RawUI.WindowTitle = 'Ensayo de Teclado'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $port = 8765
@@ -61,6 +93,11 @@ while ($listener.IsListening) {
         if ($path -eq '/ping') {
             $bytes = [Text.Encoding]::UTF8.GetBytes('ensayo')
             $res.ContentType = 'text/plain'
+        } elseif ($path -eq '/api/get') {
+            try { $out = Get-Remote $req.QueryString['url'] } catch { $out = @(502, "$_") }
+            $res.StatusCode = [int]$out[0]
+            $res.ContentType = 'text/plain; charset=utf-8'
+            $bytes = [Text.Encoding]::UTF8.GetBytes([string]$out[1])
         } else {
             if ($path -eq '/' -or $path -eq '') { $path = '/index.html' }
             $full = [IO.Path]::GetFullPath((Join-Path $root ($path.TrimStart('/').Replace('/', '\'))))
