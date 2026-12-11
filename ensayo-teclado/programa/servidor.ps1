@@ -8,7 +8,7 @@ $Host.UI.RawUI.WindowTitle = 'Ensayo de Teclado'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $port = 8765
 $url  = "http://localhost:$port/"
-$version = 'ensayo-2'
+$version = 'ensayo-3'
 
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
 [Net.ServicePointManager]::DefaultConnectionLimit = 64
@@ -25,7 +25,7 @@ $handler = New-Object System.Net.Http.HttpClientHandler
 $handler.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
 $handler.UseCookies = $false
 $http = New-Object System.Net.Http.HttpClient($handler)
-$http.Timeout = [TimeSpan]::FromSeconds(25)
+$http.Timeout = [TimeSpan]::FromSeconds(40)
 [void]$http.DefaultRequestHeaders.TryAddWithoutValidation('User-Agent', 'EnsayoTeclado/2.0')
 [void]$http.DefaultRequestHeaders.TryAddWithoutValidation('Accept-Language', 'es-419,es;q=0.9,en;q=0.8')
 
@@ -46,7 +46,7 @@ function Get-Many($urls) {
     }
     $real = @($tasks | Where-Object { $_ -ne $null })
     if ($real.Count -gt 0) {
-        try { [void][Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]$real, 30000) } catch { }
+        try { [void][Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]$real, 45000) } catch { }
     }
     $results = @()
     foreach ($task in $tasks) {

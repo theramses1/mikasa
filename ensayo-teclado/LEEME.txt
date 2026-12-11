@@ -42,7 +42,9 @@ BUSCAR CANCIONES AUTOMATICAMENTE  (lo mas facil)
 4. Si una cancion quedo sin acordes, abrela y pulsa "Agregar acordes":
    busca los acordes en internet, copia la letra con acordes, pegala
    y el programa la acomoda con los tiempos automaticamente.
-5. Si la letra va un poco adelantada o atrasada respecto al video, usa
+5. Si la letra va adelantada o atrasada respecto al video, pulsa
+   "Ajustar con una linea" y haz clic en la linea que se esta cantando
+   en ese momento: toda la letra se acomoda sola. Para ajustes finos usa
    "Ajustar letra" (o las teclas , y .).
 6. Si un video no se puede ver dentro del programa, prueba solo otro.
 
