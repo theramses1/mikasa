@@ -213,6 +213,8 @@ class GameActivity : AppCompatActivity(), SensorEventListener {
 
     private fun finishRound() {
         if (state == State.FINISHED) return
+        // la palabra que estaba en pantalla sin responder también aparece en el resumen
+        val lastWord = if (state == State.PLAYING && currentWord.isNotEmpty()) currentWord else null
         state = State.FINISHED
         session.commit()
         handler.removeCallbacksAndMessages(null)
@@ -228,6 +230,7 @@ class GameActivity : AppCompatActivity(), SensorEventListener {
                     .putExtra(EXTRA_CATEGORY, category.id)
                     .putStringArrayListExtra(ResultsActivity.EXTRA_WORDS, words)
                     .putExtra(ResultsActivity.EXTRA_RESULTS, results.toBooleanArray())
+                    .putExtra(ResultsActivity.EXTRA_LAST_WORD, lastWord)
             )
             finish()
         }, 1600)

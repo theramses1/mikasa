@@ -15,6 +15,7 @@ class ResultsActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_WORDS = "words"
         const val EXTRA_RESULTS = "results"
+        const val EXTRA_LAST_WORD = "last_word"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,6 +23,7 @@ class ResultsActivity : AppCompatActivity() {
         val categoryId = intent.getStringExtra(GameActivity.EXTRA_CATEGORY) ?: ""
         val words = intent.getStringArrayListExtra(EXTRA_WORDS) ?: arrayListOf()
         val results = intent.getBooleanArrayExtra(EXTRA_RESULTS) ?: BooleanArray(0)
+        val lastWord = intent.getStringExtra(EXTRA_LAST_WORD)
         val score = results.count { it }
         val dp = resources.displayMetrics.density
 
@@ -58,7 +60,16 @@ class ResultsActivity : AppCompatActivity() {
                 setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
             })
         }
-        if (words.isEmpty()) list.addView(text("No salió ninguna palabra", 16f, 0xFF8C80AD.toInt()))
+        if (lastWord != null) {
+            list.addView(TextView(this).apply {
+                text = "⏱  $lastWord  (se acabó el tiempo)"
+                textSize = 20f
+                setTextColor(0xFFFFC83D.toInt())
+                gravity = Gravity.CENTER
+                setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
+            })
+        }
+        if (words.isEmpty() && lastWord == null) list.addView(text("No salió ninguna palabra", 16f, 0xFF8C80AD.toInt()))
 
         val scroll = ScrollView(this).apply { addView(list) }
         root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
