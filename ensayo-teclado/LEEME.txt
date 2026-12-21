@@ -39,9 +39,13 @@ BUSCAR CANCIONES AUTOMATICAMENTE  (lo mas facil)
        reales para teclado.
    Busca todas las canciones al mismo tiempo: una lista de 30 canciones
    tarda unos segundos. Cada cancion se abre en su propia pestana.
-4. Si una cancion quedo sin acordes, abrela y pulsa "Agregar acordes":
-   busca los acordes en internet, copia la letra con acordes, pegala
-   y el programa la acomoda con los tiempos automaticamente.
+4. Si a una cancion le falta letra, acordes o video:
+     - abrela y pulsa "Buscar otra vez", o
+     - en la pantalla Setlist pulsa "Completar canciones incompletas"
+       (sirve tambien para setlists guardados con versiones anteriores).
+   Si aun asi no aparecen los acordes, pulsa "Agregar acordes": copia la
+   letra con acordes de cualquier pagina, pegala y el programa la acomoda
+   con los tiempos automaticamente.
 5. Si la letra va adelantada o atrasada respecto al video, pulsa
    "Ajustar con una linea" y haz clic en la linea que se esta cantando
    en ese momento: toda la letra se acomoda sola. Para ajustes finos usa

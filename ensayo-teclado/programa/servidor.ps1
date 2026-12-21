@@ -8,7 +8,7 @@ $Host.UI.RawUI.WindowTitle = 'Ensayo de Teclado'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $port = 8765
 $url  = "http://localhost:$port/"
-$version = 'ensayo-3'
+$version = 'ensayo-4'
 
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
 [Net.ServicePointManager]::DefaultConnectionLimit = 64
