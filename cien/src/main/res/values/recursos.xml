@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">100 Sinaloenses</string>
+    <color name="campo">#0B3D2E</color>
+    <color name="rojo">#C4202F</color>
+    <style name="Juego" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/campo</item>
+        <item name="android:statusBarColor">@color/campo</item>
+        <item name="android:navigationBarColor">@color/campo</item>
+    </style>
+</resources>
