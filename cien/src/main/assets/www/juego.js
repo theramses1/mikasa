@@ -117,9 +117,9 @@ function empieza() {
 }
 function boton() {
   const g = D.g;
-  abre(`<div class="bz"><button class="ta" data-do="bz" data-i="0" ${g.rev ? "" : "disabled"}>${esc(nom(0))}</button>
-  <div class="m"><p class="chico">Ronda ${g.r + 1} de ${g.qs.length}${mult(g.r) > 1 ? " · puntos x" + mult(g.r) : ""}</p>${g.rev ? `<h2>${esc(Q().t)}</h2><p class="chico">¡El primero que toque su lado contesta!</p>` : `<button class="oro gran" data-do="rev">Revelar pregunta</button><p class="chico">Pasa uno de cada equipo. Los botones se activan al revelarla.</p>`}<button class="chicob" data-do="menu">Menú</button></div>
-  <button class="tb" data-do="bz" data-i="1" ${g.rev ? "" : "disabled"}>${esc(nom(1))}</button></div>`);
+  abre(`<div class="bz"><button class="ta" data-do="bz" data-i="0" ${g.rev ? "" : "disabled"}><span>${esc(nom(0))}</span></button>
+  <div class="m"><p class="chico">Ronda ${g.r + 1} de ${g.qs.length}${mult(g.r) > 1 ? " · puntos x" + mult(g.r) : ""}</p>${g.rev ? `<h2 class="${Q().t.length > 75 ? "larga" : ""}">${esc(Q().t)}</h2><p class="chico">¡El primero que toque su lado contesta!</p>` : `<button class="oro gran" data-do="rev"><span>Revelar pregunta</span></button><p class="chico">Pasa uno de cada equipo. Los botones se activan al revelarla.</p>`}<button class="chicob" data-do="menu"><span>Menú</span></button></div>
+  <button class="tb" data-do="bz" data-i="1" ${g.rev ? "" : "disabled"}><span>${esc(nom(1))}</span></button></div>`);
 }
 function ganaDuelo(t) { D.g.t = t; D.g.fase = "elige"; }
 function finRonda(t) {

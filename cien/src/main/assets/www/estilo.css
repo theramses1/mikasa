@@ -50,8 +50,13 @@ p{margin:0}.chico{font-size:15px;color:#cfe3cf}
 .bz{position:absolute;inset:0;background:#000;display:flex;flex-direction:column}
 .bz>button{flex:1;border-radius:0;font-size:clamp(34px,9vw,70px);color:#fff}.bz .ta{transform:rotate(180deg)}
 .bz .chicob{flex:none;font-size:17px;color:var(--crema);background:var(--campo);border-radius:12px;justify-self:center}
-.bz .m{background:var(--hondo);padding:14px 16px;text-align:center;display:grid;gap:10px;justify-items:center}.bz .m h2{font-size:clamp(26px,5vw,52px);text-wrap:balance}
-@media(max-height:480px){.bz .m{padding:8px 14px;gap:6px}.bz>button{font-size:34px;padding:4px}}
+/* La franja se lee de lado: el conductor queda a un costado y cada equipo en su extremo. */
+.bz .m{flex:0 0 58%;background:var(--hondo);padding:14px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;writing-mode:vertical-rl}
+.bz .m span{writing-mode:vertical-rl}.bz .m button{flex:none;padding:16px 12px}
+.bz .m h2{font-size:clamp(28px,9.5vw,60px);text-wrap:balance}.bz .m .larga{font-size:clamp(22px,6.6vw,44px)}
+@media(orientation:landscape){.bz{flex-direction:row}.bz .m,.bz .m span{writing-mode:horizontal-tb}.bz .m button{padding:12px 16px}
+.bz .m h2{font-size:clamp(26px,4.6vw,60px)}.bz .m .larga{font-size:clamp(22px,3.6vw,46px)}
+.bz>button{font-size:clamp(24px,8vh,60px);padding:8px}.bz>button span{writing-mode:vertical-rl}.bz .ta{transform:none}.bz .tb{transform:rotate(180deg)}}
 .X{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:min(46vw,60vh) Lilita,Impact,sans-serif;color:#ff2b2b;-webkit-text-stroke:6px #fff;pointer-events:none;z-index:9;animation:x .95s forwards}
 .X.tres{font-size:min(30vw,60vh)}
 @keyframes x{0%{transform:scale(2);opacity:0}15%,75%{transform:none;opacity:1}to{opacity:0}}
