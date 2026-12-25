@@ -66,7 +66,7 @@ Venados de Mazatlán=8=venados,mazatlan
 Yaquis de Obregón=5=yaquis,obregon
 
 sin|¿De qué pides los tamales aquí en el norte de Sinaloa?
-Puerco=33=carne de puerco,colorados,carne,chile colorado
+Puerco=33=cochi,carne de puerco,colorados,carne,chile colorado
 Elote=24=tamales de elote
 Res=14=carne de res
 Pollo=11=
@@ -131,8 +131,8 @@ Aguacate=5=
 
 sin|¿Qué se te antoja comprar en una carreta en la tarde-noche?
 Tacos de asada=33=tacos,taco,tacos de carne asada
-Hot dogs=22=dogos,dogo,jochos,hot dog
-Elote o esquite=15=elote,esquites,elote en vaso
+Dogos=22=dogo,hot dogs,hot dog
+Elote en vaso=15=elote,elotes,esquite,esquites
 Papas asadas=12=papa asada,papa loca,papas locas
 Churros=9=
 Tostilocos=5=duros,duritos,tostitos
@@ -143,7 +143,7 @@ Pala=18=palas
 Herramienta=17=herramientas,llaves,gato
 Lazo o soga=14=soga,lazo,reata,mecate
 Perro=12=el perro,perros
-Garrafón o bidón=8=garrafon,bidon,agua,galon
+Garrafón de agua=8=garrafon,agua,galon,termo
 
 sin|¿Qué se escucha un domingo en cualquier colonia de Mochis o Guasave?
 Banda=35=musica de banda,tambora,musica
@@ -211,7 +211,7 @@ Ensalada de manzana=7=ensalada
 nav|¿Qué regalo de intercambio nadie quiere recibir?
 Calcetines=28=calcetas
 Taza=23=tazas
-Un marco para fotos=13=marco,portarretratos
+Un cuadro para fotos=13=marco,cuadro,portarretratos
 Velas=12=vela
 Trastes=10=tupper,toper
 Colonia o crema=9=crema,perfume,colonia,loción
@@ -238,7 +238,7 @@ Reyes Magos=16=reyes
 Borreguitos=12=borregos,ovejas,animales
 Estrella=9=
 Pastores=7=pastor
-Heno o paja=3=heno,paja,musgo
+Zacate=3=heno,paja,musgo
 
 nav|¿Qué le pides a Santa ahora que ya estás grande?
 Dinero=37=feria,lana,billetes
@@ -251,7 +251,7 @@ Amor=7=novio,novia,pareja
 nav|¿Qué siempre se termina antes de tiempo en la fiesta de Navidad?
 El hielo=30=hielo
 La cerveza=27=cheve,cheves,cervezas
-Los refrescos=14=coca,soda,sodas,refresco
+Las sodas=14=coca,soda,refresco,refrescos
 Los tamales=13=tamal
 Los platos desechables=8=platos,vasos
 Las tortillas=5=tortilla
@@ -262,7 +262,7 @@ Tejocote=21=tejocotes
 Guayaba=19=guayabas
 Canela=13=
 Manzana=11=
-Piquete=8=tequila,alcohol,ron
+Tequila=8=piquete,alcohol,ron
 
 nav|Menciona un pretexto para no lavar los trastes en Nochebuena
 "Me duele algo"=24=me duele,dolor,estoy malo,estoy enfermo,enfermo
@@ -274,11 +274,11 @@ nav|Menciona un pretexto para no lavar los trastes en Nochebuena
 
 nav|¿Qué se le pone al pino de Navidad?
 Esferas=35=bolas,esfera
-Luces=29=foquitos,serie,luces navideñas
+Foquitos=29=luces,foquitos de colores,serie,luces navideñas
 Estrella=16=
 Moños=8=listones,moño
-Escarcha=5=guirnalda
-Muñequitos=4=figuras,adornos,monitos
+Bastones de dulce=5=bastones,dulces,baston
+Monitos=4=figuras,adornos,muñequitos,santa,angelitos
 
 nav|Menciona una canción que siempre se oye en estas fechas
 Noche de Paz=24=
@@ -307,7 +307,7 @@ Espagueti=5=sopa
 nav|¿Qué regalo pedían los plebes de antes en Navidad?
 Bicicleta=33=bici,baica
 Muñeca=21=barbie,muñecas
-Pelota o balón=17=pelota,balon,bola
+Pelota=17=balon,bola
 Carrito=12=carritos,carro de control,hot wheels
 Patines=8=patineta
 Videojuego=5=nintendo,atari,xbox
@@ -315,9 +315,9 @@ Videojuego=5=nintendo,atari,xbox
 nav|¿Qué truena o prende la plebada en Nochebuena?
 Palomas=28=paloma
 Luces de bengala=24=bengalas,estrellitas,luces
-Cebollitas=15=cebollita,tronadores
+Cohetones=15=coheton,cuetones,cueton
 Cuetes=14=cohetes,cuete,cohete
-Fogata=9=lumbre,lumbrada
+Lumbrada=9=lumbre,fogata,la leña
 Volcancitos=6=volcan,volcanes
 
 nav|¿Por qué se pelea la familia en Navidad?
@@ -500,7 +500,7 @@ Doña Florinda=7=florinda
 El señor Barriga=4=señor barriga,barriga,ñoño
 
 mex|¿Qué hace la gente cuando no se sabe la canción?
-Tararear=28=mmm,tararea
+Nomás hace "mmm"=28=mmm,tararear,tararea
 Inventar la letra=26=inventar,inventarsela
 Mover la boca=19=hacer como que canta,fingir
 Cantar solo el coro=14=coro
@@ -545,7 +545,7 @@ Blue Demon=9=
 Spider-Man=8=hombre araña,spiderman
 
 mex|Menciona algo que compras en la tienda de la esquina
-Refresco=31=coca,soda,sodas
+Soda=31=coca,sodas,refresco,refrescos
 Papitas=21=sabritas,papas
 Cerveza=14=cheve,cheves
 Pan=12=pan dulce,bimbo
@@ -609,7 +609,7 @@ Al amanecer=29=
 Hasta que se acabe la cheve=11=
 
 r|Algo que siempre trae una mamá en la bolsa
-Kleenex o papel=27=
+Papel del baño=27=
 Dinero=21=
 Dulces=16=
 Llaves=14=
@@ -655,9 +655,9 @@ Básquet=4=
 r|Una bebida para el calor
 Agua=25=
 Cerveza=24=
-Agua de cebada o jamaica=18=
+Agua de jamaica=18=
 Coca=16=
-Tejuino=8=
+Cebada=8=
 Suero=5=
 
 r|Un pariente que siempre llega tarde

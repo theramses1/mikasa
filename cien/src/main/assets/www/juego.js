@@ -105,7 +105,7 @@ const Q = () => D.g.qs[D.g.r];
 const nom = i => D.cfg.eq[i];
 function foto() { hist.push(JSON.stringify(D.g)); if (hist.length > 40) hist.shift(); }
 function nuevaRonda(r) {
-  Object.assign(D.g, { r, ab: Q2(r).a.map(() => 0), fase: "boton", t: 0, int: [0, 0], mejor: [-1, -1], x: 0, pozo: 0, gano: -1 });
+  Object.assign(D.g, { r, ab: Q2(r).a.map(() => 0), fase: "boton", rev: 0, t: 0, int: [0, 0], mejor: [-1, -1], x: 0, pozo: 0, gano: -1 });
   hist = [];
 }
 const Q2 = r => D.g.qs[r];
@@ -117,9 +117,9 @@ function empieza() {
 }
 function boton() {
   const g = D.g;
-  abre(`<div class="bz"><button class="ta" data-do="bz" data-i="0">${esc(nom(0))}</button>
-  <div class="m"><p class="chico">Ronda ${g.r + 1} de ${g.qs.length}${mult(g.r) > 1 ? " · puntos x" + mult(g.r) : ""}</p><h2>${esc(Q().t)}</h2><p class="chico">Pasa uno de cada equipo. ¡El primero que toque su lado contesta!</p><button class="chicob" data-do="menu">Menú</button></div>
-  <button class="tb" data-do="bz" data-i="1">${esc(nom(1))}</button></div>`);
+  abre(`<div class="bz"><button class="ta" data-do="bz" data-i="0" ${g.rev ? "" : "disabled"}>${esc(nom(0))}</button>
+  <div class="m"><p class="chico">Ronda ${g.r + 1} de ${g.qs.length}${mult(g.r) > 1 ? " · puntos x" + mult(g.r) : ""}</p>${g.rev ? `<h2>${esc(Q().t)}</h2><p class="chico">¡El primero que toque su lado contesta!</p>` : `<button class="oro gran" data-do="rev">Revelar pregunta</button><p class="chico">Pasa uno de cada equipo. Los botones se activan al revelarla.</p>`}<button class="chicob" data-do="menu">Menú</button></div>
+  <button class="tb" data-do="bz" data-i="1" ${g.rev ? "" : "disabled"}>${esc(nom(1))}</button></div>`);
 }
 function ganaDuelo(t) { D.g.t = t; D.g.fase = "elige"; }
 function finRonda(t) {
@@ -165,7 +165,7 @@ function pintaJuego() {
     : g.fase === "fin" ? `<button class="oro gran" data-do="sig">${g.r + 1 < g.qs.length ? "Siguiente ronda" : "Ver quién ganó"}</button>`
     : `<form class="fila" id="fr"><input id="txt" class="x" placeholder="Escribe lo que dijeron" autocomplete="off" enterkeyhint="done" aria-label="Respuesta"><button class="oro">Buscar</button><button type="button" class="rojo" data-do="falla">X Error</button></form>`;
   app.innerHTML = `<div class="marc">${eq(0)}<div class="pozo"><small>${mult(g.r) > 1 ? "Pozo x" + mult(g.r) : "Pozo"}</small><div class="d">${g.pozo}</div></div>${eq(1)}</div>
-  <h2 class="preg">${esc(q.t)}</h2>
+  <h2 class="preg">${g.fase === "boton" && !g.rev ? "Pregunta tapada" : esc(q.t)}</h2>
   <div class="tab">${q.a.map((a, i) => `<button data-do="tab" data-i="${i}" class="${g.ab[i] ? "ab" : ""} ${nuevo === i ? "nv" : ""}" ${g.ab[i] ? "" : `aria-label="Respuesta ${i + 1}, tapada"`}><i>${i + 1}</i><span>${esc(a.x)}</span><b>${a.n}</b></button>`).join("")}</div>
   <p class="est">${est} <span class="equis">${"X".repeat(g.x)}</span></p>
   <div class="pie">${acc}<div class="fila"><button class="liso x" id="ojo">Mantén para ver</button><button class="liso x" data-do="des" ${hist.length ? "" : "disabled"}>Deshacer</button><button class="liso x" data-do="menu">Menú</button></div></div>`;
@@ -250,7 +250,7 @@ function pinta() {
 function reglas() {
   abre(`<div class="caja izq"><h2>Cómo se juega</h2>
   <p>Uno es el conductor: lee las preguntas y maneja el celular. Los demás se hacen en dos equipos.</p>
-  <p><b>Duelo.</b> Pasa uno de cada equipo y el celular se pone en medio. El primero que toque su lado contesta. La respuesta más popular gana y su equipo decide si juega o pasa.</p>
+  <p><b>Duelo.</b> Pasa uno de cada equipo y el celular se pone en medio. El conductor revela la pregunta y el primero que toque su lado contesta. La respuesta más popular gana y su equipo decide si juega o pasa.</p>
   <p><b>Tablero.</b> El equipo contesta por turnos. El conductor escribe la respuesta y le da Buscar, o toca directo la casilla. Con tres errores, el otro equipo tiene una oportunidad de robarse el pozo.</p>
   <p><b>Puntos.</b> La penúltima ronda vale doble y la última triple.</p>
   <p><b>Dinero rápido.</b> Dos del equipo ganador contestan cinco preguntas cada uno. Si juntan ${META} puntos, ganan.</p>
@@ -276,6 +276,7 @@ const HAZ = {
   cat(i) { const c = D.cfg.cats, k = c.indexOf(i); if (k < 0) c.push(i); else if (c.length > 1) c.splice(k, 1); else aviso("Deja al menos un tema"); pinta(); },
   son() { D.cfg.son = !D.cfg.son; pinta(); son.bien(); },
   bz(i) { const g = D.g; if (g.fase !== "boton") return; foto(); g.t = +i; g.fase = "duelo"; son.boton(); vibra(150); cierra(); pinta(); aviso(`¡Turno de ${nom(g.t)}!`); },
+  rev() { D.g.rev = 1; son.boton(); pinta(); boton(); },
   tab(i) { atina(+i); },
   elige(i) { const g = D.g; foto(); if (!+i) g.t = 1 - g.t; g.fase = "juega"; if (g.ab.every(Boolean)) finRonda(g.t); pinta(); },
   des() { if (!hist.length) return; D.g = JSON.parse(hist.pop()); pinta(); if (D.g.fase === "boton") boton(); },

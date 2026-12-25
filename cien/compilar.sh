@@ -8,7 +8,7 @@ O=build/manual; rm -rf $O; mkdir -p $O/cls
 # aapt pide el paquete en el manifiesto; Gradle lo pone solo desde build.gradle
 sed 's/<manifest /<manifest package="com.mikasa.cien" /' src/main/AndroidManifest.xml > $O/AndroidManifest.xml
 aapt package -f -m -F $O/base.apk -M $O/AndroidManifest.xml -S src/main/res -A src/main/assets -I "$JAR" \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 1 --version-name 1.0 \
+  --min-sdk-version 24 --target-sdk-version 34 --version-code 2 --version-name 1.1 \
   2> $O/aapt.log || { cat $O/aapt.log; exit 1; }
 javac -nowarn --release 8 -cp "$JAR" -d $O/cls $(find src/main/java -name '*.java')
 dalvik-exchange --dex --min-sdk-version=24 --output=$O/classes.dex $O/cls
