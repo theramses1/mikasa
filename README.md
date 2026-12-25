@@ -1,3 +1,6 @@
+> Este repositorio contiene dos apps independientes: **Mikasa Stickers** (`app/`)
+> y el juego **[Adivina la Canción](cancion/README.md)** (`cancion/`).
+
 # Mikasa Stickers
 
 App de Android para **crear stickers de WhatsApp** a partir de tus propias

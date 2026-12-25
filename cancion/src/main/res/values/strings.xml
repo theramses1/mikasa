@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Adivina la Canción</string>
+    <string name="subtitulo">Una voz recita la letra. ¿Quién la adivina primero?</string>
+    <string name="elige_decadas">¿De qué décadas?</string>
+    <string name="velocidad">Velocidad de la voz</string>
+    <string name="empezar">Empezar</string>
+    <string name="escuchen">¡Escuchen!</string>
+    <string name="buscando">Buscando una canción…</string>
+    <string name="en_pausa">En pausa</string>
+    <string name="fin_letra">Fin de la letra</string>
+    <string name="era">La canción era…</string>
+    <string name="pausa">Pausa</string>
+    <string name="continuar">Continuar</string>
+    <string name="repetir">Repetir</string>
+    <string name="revelar">Revelar canción</string>
+    <string name="siguiente">Siguiente canción</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="artista_anio">%1$s · %2$d</string>
+    <string name="error_decadas">Elige al menos una década</string>
+    <string name="error_red">No pude descargar la letra. Revisa tu conexión a internet.</string>
+    <string name="error_sin_letra">No encontré la letra de varias canciones seguidas. Inténtalo otra vez.</string>
+    <string name="error_voz">Tu teléfono no tiene una voz en español. Instálala en los ajustes de «Texto a voz» y vuelve a abrir la app.</string>
+    <string name="error_reproduccion">La voz falló. Toca Continuar para seguir.</string>
+</resources>

@@ -1,0 +1,223 @@
+# año|artista|título
+# Para añadir una canción basta con agregar una línea; la letra se descarga sola.
+
+# Años 80
+1980|Nacha Pop|Chica de ayer
+1981|Mecano|Hoy no me puedo levantar
+1981|Rocío Dúrcal|La gata bajo la lluvia
+1981|Yuri|Maldita primavera
+1982|Pimpinela|Olvídame y pega la vuelta
+1982|José Luis Perales|¿Y cómo es él?
+1983|José José|Lo dudo
+1984|Juan Gabriel|Querida
+1984|Rocío Dúrcal|Costumbres
+1984|Daniela Romo|Yo no te pido la luna
+1984|Alaska y Dinarama|Ni tú ni nadie
+1984|Radio Futura|Escuela de calor
+1984|Los Prisioneros|La voz de los '80
+1984|Charly García|Demoliendo hoteles
+1984|Timbiriche|Tú y yo somos uno mismo
+1985|Soda Stereo|Cuando pase el temblor
+1985|Soda Stereo|Nada personal
+1985|Hombres G|Devuélveme a mi chica
+1985|Hombres G|Venezia
+1985|Flans|No controles
+1986|Soda Stereo|Persiana americana
+1986|Hombres G|Marta tiene un marcapasos
+1986|Mecano|Hijo de la luna
+1986|Mecano|Me cuesta tanto olvidarte
+1986|Alaska y Dinarama|A quién le importa
+1986|Los Prisioneros|El baile de los que sobran
+1986|Enanitos Verdes|La muralla verde
+1986|Miguel Mateos|Cuando seas grande
+1986|Duncan Dhu|Cien gaviotas
+1986|El Último de la Fila|Insurrección
+1986|Gabinete Caligari|Al calor del amor en un bar
+1986|Emmanuel|Toda la vida
+1986|Los Bukis|Tu cárcel
+1987|Luis Miguel|Ahora te puedes marchar
+1988|Luis Miguel|La incondicional
+1988|Mecano|Mujer contra mujer
+1988|Mecano|La fuerza del destino
+1988|Ana Gabriel|Simplemente amigos
+1988|Franco De Vita|Te amo
+1988|Ricardo Montaner|Tan enamorados
+1988|Caifanes|La negra Tomasa
+1989|Juan Luis Guerra|Ojalá que llueva café
+
+# Años 90
+1990|Soda Stereo|De música ligera
+1990|Juan Luis Guerra|Burbujas de amor
+1990|Juan Luis Guerra|La bilirrubina
+1990|Maná|Rayando el sol
+1990|Héroes del Silencio|Entre dos tierras
+1991|Celtas Cortos|20 de abril
+1991|Gloria Trevi|Pelo suelto
+1992|Maná|Oye mi amor
+1992|Maná|Vivir sin aire
+1992|Selena|Como la flor
+1993|Luis Miguel|Suave
+1993|Los Fabulosos Cadillacs|Matador
+1993|Los Rodríguez|Sin documentos
+1993|Carlos Vives|La gota fría
+1993|Gloria Estefan|Mi tierra
+1993|Los del Río|Macarena
+1993|Proyecto Uno|El tiburón
+1994|Selena|Amor prohibido
+1994|Selena|Bidi bidi bom bom
+1994|Enanitos Verdes|Lamento boliviano
+1994|Caifanes|Afuera
+1994|Laura Pausini|La soledad
+1995|Shakira|Estoy aquí
+1995|Shakira|Antología
+1995|Ricky Martin|María
+1995|Enrique Iglesias|Experiencia religiosa
+1995|Thalía|Piel morena
+1995|Alejandro Fernández|Como quien pierde una estrella
+1996|Jarabe de Palo|La flaca
+1996|Rosana|A fuego lento
+1996|Eros Ramazzotti|La cosa más bella
+1996|Los Ángeles Azules|Cómo te voy a olvidar
+1996|Fey|Azúcar amargo
+1997|Alejandro Sanz|Corazón partío
+1997|Alejandro Sanz|Amiga mía
+1997|Andrés Calamaro|Flaca
+1997|Maná|En el muelle de San Blas
+1997|Thalía|Amor a la mexicana
+1997|Marc Anthony|Y hubo alguien
+1998|Shakira|Ojos así
+1998|Shakira|Ciega, sordomuda
+1998|Ricky Martin|Vuelve
+1998|Chayanne|Dejaría todo
+1998|Elvis Crespo|Suavemente
+1998|Celia Cruz|La vida es un carnaval
+1999|Estopa|La raja de tu falda
+
+# Años 2000
+2000|La Oreja de Van Gogh|La playa
+2001|Shakira|Suerte
+2001|Cristian Castro|Azul
+2001|Sin Bandera|Entra en mi vida
+2001|Álex Ubago|Sin miedo a nada
+2002|Juanes|A Dios le pido
+2002|Aventura|Obsesión
+2002|Amaral|Sin ti no soy nada
+2002|David Bisbal|Ave María
+2002|Las Ketchup|Aserejé
+2002|Chayanne|Torero
+2002|Bacilos|Caraluna
+2002|Maná|Mariposa traicionera
+2002|Thalía|No me enseñaste
+2002|Natalia Lafourcade|En el 2000
+2003|La Oreja de Van Gogh|Rosas
+2003|Café Tacvba|Eres
+2003|Julieta Venegas|Andar conmigo
+2003|Chayanne|Un siglo sin ti
+2003|Don Omar|Dile
+2004|Juanes|La camisa negra
+2004|Daddy Yankee|Gasolina
+2004|Daddy Yankee|Lo que pasó, pasó
+2004|RBD|Rebelde
+2004|RBD|Sálvame
+2004|Marc Anthony|Valió la pena
+2004|Miranda!|Don
+2004|Kudai|Sin despertar
+2005|Shakira|La tortura
+2005|Reik|Yo quisiera
+2005|Reik|Noviembre sin ti
+2005|Luis Fonsi|Nada es para siempre
+2005|Fonseca|Te mando flores
+2005|El Canto del Loco|Zapatillas
+2005|Melendi|Caminando por la vida
+2005|Calle 13|Atrévete-te-te
+2005|Wisin & Yandel|Rakata
+2006|Julieta Venegas|Limón y sal
+2006|Julieta Venegas|Me voy
+2006|Paulina Rubio|Ni una sola palabra
+2006|Camila|Todo cambió
+2006|Camila|Coleccionista de canciones
+2006|Jesse & Joy|Espacio sideral
+2006|Maná|Labios compartidos
+2007|Juanes|Me enamora
+2007|Belanova|Rosa pastel
+2007|Vicente Fernández|Estos celos
+2008|Luis Fonsi|No me doy por vencido
+
+# Años 2010
+2010|Don Omar|Danza Kuduro
+2010|Prince Royce|Corazón sin cara
+2010|Pablo Alborán|Solamente tú
+2010|Camila|Mientes
+2010|Calle 13|Latinoamérica
+2011|Jesse & Joy|¡Corre!
+2012|Carlos Vives|Volví a nacer
+2012|Daddy Yankee|Limbo
+2013|Marc Anthony|Vivir mi vida
+2013|Romeo Santos|Propuesta indecente
+2013|Prince Royce|Darte un beso
+2014|Enrique Iglesias|Bailando
+2014|Romeo Santos|Eres mía
+2014|J Balvin|Ay vamos
+2014|Ha*Ash|Perdón, perdón
+2015|Natalia Lafourcade|Hasta la raíz
+2015|Nicky Jam|El perdón
+2015|Morat|Cómo te atreves
+2015|Jesse & Joy|Ecos de amor
+2015|Álvaro Soler|El mismo sol
+2015|Gente de Zona|La gozadera
+2015|J Balvin|Ginza
+2016|Carlos Vives|La bicicleta
+2016|Shakira|Chantaje
+2016|CNCO|Reggaetón lento
+2016|Reik|Ya me enteré
+2016|Sebastián Yatra|Traicionera
+2016|Álvaro Soler|Sofía
+2017|Luis Fonsi|Despacito
+2017|Christian Nodal|Adiós amor
+2017|Maluma|Felices los 4
+2017|J Balvin|Mi gente
+2017|Becky G|Mayores
+2018|Pedro Capó|Calma
+2018|Rosalía|Malamente
+2018|Daddy Yankee|Dura
+2018|Aitana|Lo malo
+2019|Karol G|Tusa
+2019|Bad Bunny|Callaíta
+2019|Camilo|Tutu
+
+# Años 2020
+2020|Camilo|Vida de rico
+2020|Bad Bunny|Dákiti
+2020|Karol G|Bichota
+2020|C. Tangana|Tú me dejaste de querer
+2021|Rauw Alejandro|Todo de ti
+2021|Sebastián Yatra|Tacones rojos
+2021|Christian Nodal|Botella tras botella
+2021|TINI|Miénteme
+2022|Bad Bunny|Tití me preguntó
+2022|Bad Bunny|Ojitos lindos
+2022|Karol G|Provenza
+2022|Shakira|Monotonía
+2022|Shakira|Te felicito
+2022|Manuel Turizo|La bachata
+2022|Rosalía|Despechá
+2022|Grupo Frontera|No se va
+2022|Christian Nodal|Ya no somos ni seremos
+2022|Yuridia|Qué agonía
+2022|Aitana|Formentera
+2022|María Becerra|Automático
+2022|Feid|Normal
+2022|Fuerza Regida|Bebe dame
+2023|Eslabon Armado|Ella baila sola
+2023|Grupo Frontera|un x100to
+2023|Karol G|TQG
+2023|Karol G|Mientras me curo del cora
+2023|Quevedo|Columbia
+2023|Myke Towers|Lala
+2023|Feid|Luna
+2023|Xavi|La diabla
+2024|Karol G|Si antes te hubiera conocido
+2024|Carin León|Primera cita
+2024|FloyyMenor|Gata Only
+2025|Bad Bunny|DtMF
+2025|Bad Bunny|Baile inolvidable
