@@ -51,6 +51,28 @@ y con ella a varios usuarios se les quitó el corte. Hazlo con **ReVanced Manage
 6. Si Android no deja instalarla encima, desinstala antes la versión vieja (por eso exportaste los ajustes).
 7. Importa tus ajustes y aplica la **Solución 1** (Android VR).
 
+## Actualización (diciembre 2026): pausas al azar y al adelantar el video
+
+Si antes funcionaba con Android VR y ahora el video se pausa en sitios al azar o al adelantar mucho,
+lo más probable es que YouTube haya vuelto a cambiar algo y **Android VR haya dejado de ir bien**.
+En diciembre de 2026 un usuario probó todos los clientes con los parches 6.2.1
+([discusión #1502](https://github.com/orgs/ReVanced/discussions/1502)): Android VR, visionOS y
+Android Reel con sesión iniciada se paraban, y **Android Studio** y **Android Reel sin sesión** no.
+
+Al adelantar, la app tiene que pedir a YouTube un trozo nuevo del video. Si el cliente falso ya
+no funciona bien, esa petición tarda o falla, y por eso se nota más al saltar lejos.
+
+Qué hacer, en este orden:
+
+1. Ajustes → ReVanced → Misceláneo → Spoof video streams → **Default client: Android Studio**.
+   Cierra la app del todo y ábrela de nuevo.
+   - Con este cliente pierdes el menú de pista de audio, el volumen estable, el AV1 y el modo VR 360°.
+2. Si sigue fallando, prueba **Android Reel** y, en las opciones de ese cliente, desactiva usar tu cuenta (sin sesión).
+3. Fija la **calidad** en un valor concreto (por ejemplo 720p o 1080p) en lugar de "Auto".
+4. Exporta tus ajustes, **borra los datos** de la app, impórtalos y vuelve al paso 1.
+5. En ReVanced Manager, busca **parches más nuevos que la 6.2.1** y vuelve a parchear. Cambiar de
+   cliente es un parche temporal: la solución de verdad llega con una actualización de los parches.
+
 ## La pausa al cambiar de capítulo
 
 Nadie lo ha reportado aparte del corte en 1:00. Lo más probable es que tenga **la misma causa**:
