@@ -1,0 +1,57 @@
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#0d7f86;color:#fff;font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+header{text-align:center;padding:26px 16px 0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800;line-height:1.05;margin:0 0 8px}
+header p{margin:0}
+button{font:600 16px Lexend,system-ui,sans-serif;border:0;cursor:pointer;color:#33131a;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#consola{position:relative;width:min(1060px,94vw);margin:64px auto 18px;padding:34px 24px 20px;display:grid;
+ grid-template:"c m a" auto ". s ." auto/minmax(120px,1fr) minmax(0,4fr) minmax(120px,1fr);gap:16px 20px;align-items:center;
+ background:linear-gradient(160deg,#ff8f78,#f2614f 70%);border-radius:44px 44px 90px 90px;
+ box-shadow:inset 0 5px 0 #ffb7a3,inset 0 -12px 0 #c8402f,0 22px 0 #0a666c}
+#consola button{user-select:none;-webkit-user-select:none;touch-action:none}
+.lomo{position:absolute;top:-42px;left:46px;width:21%;height:42px;background:#ffd9c9;border-radius:22px 22px 0 0}
+.der{left:auto;right:46px}
+#marco{grid-area:m;position:relative;background:#2c1a2e;border-radius:20px;padding:4.5%;box-shadow:inset 0 5px 0 #170c19}
+#pantalla{display:block;width:100%;aspect-ratio:3/2;background:#10211f;image-rendering:pixelated;border-radius:4px}
+#inicio{position:absolute;inset:4.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:#c9e265;color:#22330d;border-radius:4px;padding:8px}
+#inicio strong{font-size:clamp(20px,3.4vw,34px);line-height:1.1}
+#inicio button{background:#22330d;color:#fff;border-radius:99px;padding:12px 26px;margin-top:8px;touch-action:manipulation}
+#marco.sobre{box-shadow:0 0 0 6px #fff}
+#cruz{grid-area:c;justify-self:center;display:grid;grid-template:repeat(3,44px)/repeat(3,44px)}
+#cruz button{background:#3b2340;color:#fff}
+#cruz button:nth-child(1){grid-area:1/2;border-radius:10px 10px 0 0}
+#cruz button:nth-child(2){grid-area:2/1;border-radius:10px 0 0 10px}
+#cruz button:nth-child(3){grid-area:2/3;border-radius:0 10px 10px 0}
+#cruz button:nth-child(4){grid-area:3/2;border-radius:0 0 10px 10px}
+#cruz::after{content:"";grid-area:2/2;background:#3b2340}
+#ab{grid-area:a;display:flex;justify-content:center;gap:10px}
+#ab button{width:60px;height:60px;border-radius:50%;font-size:22px;background:#ffe27a;box-shadow:0 5px 0 #b9791f}
+#ab button:first-child{margin-top:34px}#ab button:last-child{margin-bottom:34px}
+#medio{grid-area:s;display:flex;justify-content:center;gap:16px}
+#medio button{min-height:44px;padding:0 22px;border-radius:99px;background:#ffd9c9}
+#consola [data-b].on{filter:brightness(.78)}
+#estado{text-align:center;min-height:26px;margin:36px 16px 14px}
+#estado.mal{background:#ffe27a;color:#33131a;padding:10px 16px;max-width:680px;margin-inline:auto;border-radius:12px}
+#barra{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:0 16px 40px}
+#barra button{min-height:44px;padding:0 18px;border-radius:99px;background:#fff}
+#barra button:disabled{background:#4ca2a7;color:#06393c;cursor:default}
+#barra label{display:flex;align-items:center;gap:10px;min-height:44px}
+#vol{accent-color:#ffe27a;width:120px}
+section{background:#ffe9d6;color:#33131a;padding:40px max(16px,calc(50vw - 480px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px 56px}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}p+h2{margin-top:24px}section p{margin:0 0 10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;margin:0 0 14px}dt{font-weight:600}dd{margin:0}
+footer{background:#ffe9d6;color:#33131a;font-size:14px;padding:0 16px 28px;text-align:center}
+#consola:fullscreen{width:100%;height:100%;margin:0;border-radius:0;padding:8px;align-content:center;background:#2c1a2e;box-shadow:none;grid-template-columns:auto minmax(0,1fr) auto}
+#consola:fullscreen .lomo{top:8px;left:8px;width:110px;border-radius:14px;padding:0}#consola:fullscreen .der{left:auto;right:8px}
+#consola:fullscreen #marco{padding:0;justify-self:center;width:min(100%,calc((100vh - 90px)*1.5))}
+#consola:fullscreen #cruz button,#consola:fullscreen #cruz::after{background:#6b4a72}
+@media(max-width:760px){
+ #consola{grid-template:"m m" auto "c a" auto "s s" auto/1fr 1fr;padding:26px 14px 24px;border-radius:32px 32px 60px 60px}
+ #consola:fullscreen{grid-template-columns:1fr 1fr;padding-top:64px}
+ #cruz{grid-template:repeat(3,48px)/repeat(3,48px)}
+ #inicio{gap:4px;font-size:14px}#inicio button{padding:10px 20px;margin-top:4px}
+ section{grid-template-columns:minmax(0,1fr)}
+}

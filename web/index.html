@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Consola de bolsillo</title>
+<meta name="claude:search" content="Reproductor de juegos de Game Boy Advance en el navegador (emulador GBA). La persona abre su propio archivo .gba y juega con teclado, mando o botones táctiles; la partida se guarda en su navegador. Parece una consola portátil color coral sobre fondo turquesa. No incluye ningún juego.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1>Consola de bolsillo</h1><p>Abre tu copia de un juego de Game Boy Advance y juega aquí mismo.</p></header>
+<main id="consola">
+  <button class="lomo" data-b="9" aria-label="Botón L">L</button>
+  <button class="lomo der" data-b="8" aria-label="Botón R">R</button>
+  <div id="cruz">
+    <button data-b="6" aria-label="Arriba"></button><button data-b="5" aria-label="Izquierda"></button>
+    <button data-b="4" aria-label="Derecha"></button><button data-b="7" aria-label="Abajo"></button>
+  </div>
+  <div id="marco">
+    <canvas id="pantalla" width="240" height="160" aria-label="Pantalla del juego"></canvas>
+    <div id="inicio"><strong>Inserta tu juego</strong><span>Elige un archivo .gba o arrástralo aquí</span>
+      <button id="abrir">Abrir juego</button></div>
+  </div>
+  <div id="ab"><button data-b="1">B</button><button data-b="0">A</button></div>
+  <div id="medio"><button data-b="2">Select</button><button data-b="3">Start</button></div>
+</main>
+<p id="estado" role="status">Tu archivo se lee en este dispositivo y no se sube a ningún sitio.</p>
+<nav id="barra">
+  <button id="pausa" disabled>Pausa</button><button id="reinicio" disabled>Reiniciar</button>
+  <button id="otro">Cambiar juego</button><button id="full">Pantalla completa</button>
+  <button id="cargar" disabled>Cargar partida</button><button id="bajar" disabled hidden>Descargar partida</button>
+  <label for="vol">Volumen <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+</nav>
+<input id="rom" type="file" accept=".gba,.agb,.bin" hidden><input id="sav" type="file" accept=".sav,.srm" hidden>
+<section>
+  <div><h2>Controles</h2>
+  <dl><dt>Mover</dt><dd>Flechas</dd><dt>A y B</dt><dd>Z y X</dd><dt>L y R</dt><dd>A y S</dd><dt>Start</dt><dd>Intro</dd><dt>Select</dt><dd>Retroceso</dd></dl>
+  <p>También funciona con mando y, en el móvil, tocando los botones.</p></div>
+  <div><h2>Qué archivo necesitas</h2>
+  <p>Una copia de tu propio cartucho en formato .gba. Se obtiene con un lector de cartuchos conectado por USB al ordenador. Aquí no hay juegos incluidos.</p>
+  <p>Los juegos de Nintendo DS, Wii y PlayStation 2 no funcionan en esta consola.</p>
+  <h2>Tu partida</h2>
+  <p>Guarda desde el menú del propio juego. La partida queda en este navegador, así que borrar sus datos también la borra.</p></div>
+</section>
+<footer>Emulación: gbajs, © 2012 Jeffrey Pfau, licencia BSD. Proyecto sin relación con Nintendo.</footer>
+<script src="vendor/gbajs/util.js"></script>
+<script src="vendor/gbajs/core.js"></script>
+<script src="vendor/gbajs/arm.js"></script>
+<script src="vendor/gbajs/thumb.js"></script>
+<script src="vendor/gbajs/mmu.js"></script>
+<script src="vendor/gbajs/io.js"></script>
+<script src="vendor/gbajs/audio.js"></script>
+<script src="vendor/gbajs/video.js"></script>
+<script src="vendor/gbajs/video/proxy.js"></script>
+<script src="vendor/gbajs/video/software.js"></script>
+<script src="vendor/gbajs/irq.js"></script>
+<script src="vendor/gbajs/keypad.js"></script>
+<script src="vendor/gbajs/sio.js"></script>
+<script src="vendor/gbajs/savedata.js"></script>
+<script src="vendor/gbajs/gpio.js"></script>
+<script src="vendor/gbajs/gba.js"></script>
+<script src="app.js"></script></body></html>
