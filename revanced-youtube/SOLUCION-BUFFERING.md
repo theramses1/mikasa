@@ -73,6 +73,17 @@ Qué hacer, en este orden:
 5. En ReVanced Manager, busca **parches más nuevos que la 6.2.1** y vuelve a parchear. Cambiar de
    cliente es un parche temporal: la solución de verdad llega con una actualización de los parches.
 
+### Si ningún cliente funciona (finales de diciembre 2026)
+
+Desde mediados de diciembre hay usuarios a los que **ya no les funciona ningún cliente**: el video
+se para hacia el 0:59 y salen errores como "Could not fetch any client streams" o "400 Bad request"
+([issue #3467](https://github.com/ReVanced/revanced-manager/issues/3467), abierto y sin respuesta
+oficial). Esto no se arregla con ajustes: hay que esperar a que ReVanced publique parches nuevos.
+
+- Revisa en ReVanced Manager cada pocos días si hay parches nuevos y vuelve a parchear en cuanto salgan.
+- Mientras tanto, para ver YouTube sin anuncios: **NewPipe** o **Tubular** (desde F-Droid), o el
+  navegador **Firefox** con la extensión **uBlock Origin** en youtube.com.
+
 ## La pausa al cambiar de capítulo
 
 Nadie lo ha reportado aparte del corte en 1:00. Lo más probable es que tenga **la misma causa**:
